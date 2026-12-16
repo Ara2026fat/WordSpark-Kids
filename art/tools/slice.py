@@ -22,6 +22,27 @@ def isolate(im):
     alpha = np.clip((d-18)/(55-18), 0, 1)        # تدرّج ناعم يحفظ الحواف والظلال
     return Image.fromarray(np.dstack([a.astype(np.uint8), (alpha*255).astype(np.uint8)]), 'RGBA')
 
+def despeckle(img, min_frac=0.05):
+    """يُسقط القطع المنفصلة الصغيرة — شظايا يُخرجها النموذج أحياناً.
+    الورقة والتاج متّصلان بالجسم فلا يُمسّان؛ ما دون ٥٪ من الجسم يُحذف."""
+    try:
+        from scipy import ndimage
+    except ImportError:
+        return img
+    a = np.asarray(img).copy()
+    m = a[...,3] > 40
+    lab, cnt = ndimage.label(m)
+    if cnt <= 1:
+        return img
+    sizes = ndimage.sum(m, lab, range(1, cnt+1))
+    keep = np.zeros(cnt+1, bool)
+    keep[1:] = sizes >= sizes.max()*min_frac
+    dropped = (~keep[1:]).sum()
+    if dropped:
+        a[...,3] = np.where(keep[lab], a[...,3], 0)
+        print(f'      (أُسقطت {dropped} شظيّة)')
+    return Image.fromarray(a, 'RGBA')
+
 def main():
     path, cols, rows = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     names = sys.argv[4:]
@@ -33,6 +54,7 @@ def main():
     for r in range(rows):
         for c in range(cols):
             cell = sheet.crop((c*W//cols, r*H//rows, (c+1)*W//cols, (r+1)*H//rows))
+            cell = despeckle(cell)
             box = cell.getbbox()
             if not box:
                 print(f'  ✗ مربّع فارغ عند {r},{c}'); i += 1; continue
