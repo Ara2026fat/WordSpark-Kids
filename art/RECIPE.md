@@ -146,3 +146,6 @@ ARAFAT ALRAJHI © 2026
 - weather-01 (navy bg): sunny rainy windy hot cold snowy stormy foggy icy — all pass. `rainy` re-cut by hand (despeckle had removed the raindrops; keep components >150 px).
 - places-01 (cream bg): park store library farm market bank bakery kept. Dropped `zoo` (bare arch, ambiguous) and `restaurant` (baked-in "cafe" text). Hospital intentionally skipped.
 - extras-01 (navy bg): tiger peach cherry egg ship chair door lamp window — all pass; `egg` kept only its largest component (neighbour sliver removed). Navy bg fixed the pale-egg damage seen earlier.
+
+## Round 4 — sports (1 credit)
+- sports-01 (navy bg): football basketball tennis volleyball rope goggles shoe skate trophy — all pass. Boxing left as emoji; trophy unused for now. Cycling reuses `bike`.
