@@ -152,3 +152,11 @@ ARAFAT ALRAJHI © 2026
 
 ## Round 5 — home (1 credit)
 - home-01 (navy bg): sofa bed stove bathtub tv wardrobe table fridge bookshelf. The sheet had baked-in soft shadows and neighbour overlap, so objects were re-cut with a custom mask (shadow = darker-than-bg, keep component nearest cell centre). TV bezel recovered by growing neutral-dark pixels only. table/fridge/bookshelf unused yet. Bedroom -> wardrobe (the sleeping-person emoji clashed).
+
+## Round 6 — alphabet vocabulary (7 credits)
+Sheets: animalsA-01, animalsB-01, objectsC-01, objectsD-01, foodE-01, miscF-01, placesG-01 (3x2). Prompt adds "objects float with NO shadow of any kind" (home-01 had baked-in shadows).
+- Kept 52: ant alligator bird cow frog goat kangaroo snake fox elk iguana mouse otter parrot panda worm zebra bee beachball cap kite key ring socks jacket vase envelope gift pen umbrella box yarn zipper net nest juice milk onion nut leaf icecream vegetables water house robot van volcano yacht ufo yoyo igloo lighthouse zoo restaurant school mosque supermarket.
+- Rejected: pizza (pepperoni = pork), airport (crescent on the tower), jar (glass shows the navy bg).
+- objectsC had a radial vignette: re-cut with a local background estimate (median-filtered 1/8 downscale). ring/key cut without hole-filling. zoo cut by brightness (stone is lighter than the shadow).
+- Letter lessons: 85 of 104 vocab words now have a picture via WS_IMG_WORDS. Left as emoji: Fire Garden Heart Insect Ink Jar King Nose Pizza Queen Question Mark Quilt Quiet Unicorn Up Arrow X-ray Yellow Zero Zigzag.
+- Unused so far: school, mosque, supermarket, table, fridge, bookshelf, trophy, beachball.
