@@ -1833,6 +1833,19 @@ let DEV_MODE = localStorage.getItem('wordsparkDevMode_v1') === '1';
    adult could still find it via "view source". This is meant to keep
    a curious child from stumbling into it, nothing more. */
 const DEV_PIN = '2026';
+/* Private developer link:  <site>/#dev=kfhFIfFAMgZL0kpu  (turn off with #dev=off).
+   Sets Developer Mode on THIS device only, then removes the hash from the address bar.
+   Same level of protection as the PIN: a deterrent, not security (the key is in this file). */
+(function(){
+  try{
+    const m = /[#&]dev=([^&]+)/.exec(location.hash||'');
+    if(!m) return;
+    if(m[1]==='kfhFIfFAMgZL0kpu'){ DEV_MODE = true; localStorage.setItem('wordsparkDevMode_v1','1'); }
+    else if(m[1]==='off'){ DEV_MODE = false; localStorage.setItem('wordsparkDevMode_v1','0'); }
+    else return;
+    history.replaceState(null,'',location.pathname+location.search);
+  }catch(e){}
+})();
 function setDevMode(on){
   if(on){
     const entered = prompt('Enter developer PIN:');
