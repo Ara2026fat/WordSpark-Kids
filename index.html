@@ -456,6 +456,12 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 }
 .word-card:active{transform:translateY(4px);transition:transform .08s ease, box-shadow .08s ease;box-shadow:0 1px 0 var(--line);}
 .word-card .pic{font-size:38px;margin-bottom:2px;}
+.wimg{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.15em;pointer-events:none;-webkit-user-drag:none;user-select:none;}
+.word-card .pic .wimg{width:1.4em;height:1.4em;vertical-align:middle;}
+.choice .wimg{display:block;margin:0 auto;width:1.35em;height:1.35em;}
+.detail-hero .pic-big .wimg{display:block;margin:0 auto;width:1.3em;height:1.3em;}
+.dt-emoji .wimg{width:1.7em;height:1.7em;vertical-align:middle;}
+.match-tile .wimg{width:68%;height:68%;vertical-align:middle;}
 .word-card .w-en{font-family:'Baloo 2';font-weight:600;font-size:15px;}
 .word-card .w-done{position:absolute;top:8px;right:8px;width:16px;height:16px;}
 
@@ -1572,6 +1578,29 @@ const CATEGORIES = [
   {key:'opposites', title:'Opposites', items:[['Big','🐘'],['Small','🐜'],['Hot','🔥'],['Cold','🧊'],['Fast','🐆'],['Slow','🐢'],['Up','⬆️'],['Down','⬇️'],['Open','🔓'],['Closed','🔒']]},
 ];
 function findCat(key){ return CATEGORIES.find(c=>c.key===key); }
+
+/* ---- 3D art (art/app/*.webp) — the emoji stays as the fallback for any word without a picture ---- */
+const WS_IMG_CAT = {
+  animals:{Dog:'dog',Cat:'cat',Lion:'lion',Elephant:'elephant',Rabbit:'rabbit',Bear:'bear',Monkey:'monkey',Horse:'horse',Duck:'duck'},
+  fruits:{Apple:'apple',Banana:'banana',Orange:'orange',Grapes:'grapes',Strawberry:'strawberry',Watermelon:'watermelon',Mango:'mango',Pineapple:'pineapple'},
+  ocean:{Fish:'fish',Shark:'shark',Whale:'whale',Octopus:'octopus',Crab:'crab',Starfish:'starfish',Dolphin:'dolphin',Turtle:'turtle',Jellyfish:'jellyfish'},
+  school:{Book:'book',Pencil:'pencil',Bag:'bag',Scissors:'scissors',Ruler:'ruler',Crayon:'crayon',Notebook:'notebook',Marker:'marker',Clock:'clock'},
+  venus:{Cloudy:'cloud'},
+  earth:{Tree:'tree',Flower:'flower',Mountain:'mountain',River:'river',Forest:'pine',Moon:'moon',Star:'star'},
+  mars:{Car:'car',Bus:'bus',Train:'train',Plane:'plane',Bike:'bike',Boat:'boat',Truck:'truck',Helicopter:'helicopter',Rocket:'rocket'},
+  neptune:{Carrot:'carrot',Tomato:'tomato',Potato:'potato',Bread:'bread',Rice:'rice',Cheese:'cheese',Fish:'fish2',Salad:'salad'},
+  pluto:{Astronaut:'astronaut',Alien:'alien',Telescope:'telescope',Comet:'comet',Spaceship:'spaceship',Star:'star',Planet:'planet',Satellite:'satellite',Meteor:'meteor'}
+};
+/* For lesson / first-word lists that have no category: only words whose picture is unambiguous */
+const WS_IMG_WORDS = {apple:'apple',banana:'banana',bear:'bear',car:'car',cat:'cat',dog:'dog',duck:'duck',dolphin:'dolphin',elephant:'elephant',fish:'fish',flower:'flower',grapes:'grapes',horse:'horse',lion:'lion',monkey:'monkey',rabbit:'rabbit',orange:'orange',mango:'mango',pineapple:'pineapple',strawberry:'strawberry',watermelon:'watermelon',cloud:'cloud',book:'book',moon:'moon',star:'star',tree:'tree',airplane:'plane',boat:'boat',bus:'bus',train:'train',truck:'truck',helicopter:'helicopter',rocket:'rocket',shark:'shark',whale:'whale',octopus:'octopus',crab:'crab',turtle:'turtle',jellyfish:'jellyfish',carrot:'carrot',tomato:'tomato',potato:'potato',bread:'bread',cheese:'cheese',scissors:'scissors',pencil:'pencil',bag:'bag',ruler:'ruler',crayon:'crayon',notebook:'notebook',clock:'clock',alien:'alien',telescope:'telescope',satellite:'satellite',planet:'planet'};
+function imgFor(catKey,en){ const m = WS_IMG_CAT[catKey]; return (m && m[en]) || null; }
+/* item.img: a file name, or null (= deliberately no picture), or undefined (= look the word up) */
+function pic(it){
+  const f = (it.img !== undefined) ? it.img : WS_IMG_WORDS[String(it.en||'').toLowerCase()];
+  if(!f) return it.emoji;
+  const e = String(it.emoji).replace(/"/g,'&quot;');
+  return `<img class="wimg" src="art/app/${f}.webp" alt="" draggable="false" decoding="async" data-e="${e}" onerror="this.replaceWith(document.createTextNode(this.dataset.e))">`;
+}
 
 /* The adventure world map — content-driven so future worlds are just data */
 const MAP_WORLDS = [
@@ -3559,7 +3588,7 @@ function openMatchGame(){
 }
 function runVocabMemory(items, onDone){
   const chosen = shuffle(items.slice()).slice(0,6);
-  const pairs = chosen.map(it=>({pair:it.id, labelA:it.emoji, labelB:it.en}));
+  const pairs = chosen.map(it=>({pair:it.id, labelA:pic(it), labelB:it.en}));
   runMemoryMatch(pairs, onDone, 'Match each picture to its word!');
 }
 
@@ -3585,7 +3614,7 @@ function renderQuizQuestion(){
   document.getElementById('quizPrompt').textContent = quizState.mode==='listen' ? 'Listen carefully, then choose!' : 'Which one is "'+q.answer.en+'"?';
   document.getElementById('quizProgFill').style.width = (quizState.idx/quizState.questions.length*100)+'%';
   const box = document.getElementById('quizChoices');
-  box.innerHTML = q.choices.map(c=>`<button class="choice" data-id="${c.id}" onclick="answerQuiz('${c.id}', event)"><span>${c.emoji}</span>${quizState.mode==='listen'?'':'<span class="clabel">'+c.en+'</span>'}</button>`).join('');
+  box.innerHTML = q.choices.map(c=>`<button class="choice" data-id="${c.id}" onclick="answerQuiz('${c.id}', event)"><span>${pic(c)}</span>${quizState.mode==='listen'?'':'<span class="clabel">'+c.en+'</span>'}</button>`).join('');
   setTimeout(()=>speak(q.answer.en,1), quizState.mode==='listen'?300:200);
 }
 function repeatQuizAudio(){ const q = quizState.questions[quizState.idx]; speak(q.answer.en,1); }
@@ -3645,7 +3674,7 @@ function renderAnimalSoundQuestion(){
   const distractors = shuffle(animalSoundState.pool.filter(p=>p.id!==q.id)).slice(0,3);
   const choices = shuffle([q, ...distractors]);
   document.getElementById('quizChoices').innerHTML = choices.map(c=>
-    `<button class="choice" data-id="${c.id}" onclick="answerAnimalSound('${c.id}', event)"><span>${c.emoji}</span></button>`).join('');
+    `<button class="choice" data-id="${c.id}" onclick="answerAnimalSound('${c.id}', event)"><span>${pic(c)}</span></button>`).join('');
   setTimeout(()=>speakAnimalSound(ANIMAL_SOUNDS[q.en]), 300);
 }
 function repeatAnimalSoundAudio(){ const q = animalSoundState.questions[animalSoundState.idx]; speakAnimalSound(ANIMAL_SOUNDS[q.en]); }
@@ -3711,7 +3740,7 @@ function renderJuiceQuestion(){
   const distractors = shuffle(juiceGameState.pool.filter(p=>p.id!==q.id)).slice(0,3);
   const choices = shuffle([q, ...distractors]);
   document.getElementById('quizChoices').innerHTML = choices.map(c=>
-    `<button class="choice" data-id="${c.id}" onclick="answerJuice('${c.id}', event)"><span>${c.emoji}</span><span class="clabel">${c.en}</span></button>`).join('');
+    `<button class="choice" data-id="${c.id}" onclick="answerJuice('${c.id}', event)"><span>${pic(c)}</span><span class="clabel">${c.en}</span></button>`).join('');
   setTimeout(()=>speak(q.en,1), 300);
 }
 function answerJuice(choiceId, ev){
@@ -4152,7 +4181,7 @@ function runDragDrop(items, onDone){
   const chosen = shuffle(items.slice()).slice(0, Math.min(6, items.length));
   dragState = {items:chosen, placed:0, onDone};
   document.getElementById('dragTargets').innerHTML = chosen.map(it=>
-    `<div class="drag-target" data-target="${it.id}"><span class="dt-emoji ${emojiSizeClass(it.en)}">${it.emoji}</span></div>`).join('');
+    `<div class="drag-target" data-target="${it.id}"><span class="dt-emoji ${emojiSizeClass(it.en)}">${pic(it)}</span></div>`).join('');
   document.getElementById('dragPool').innerHTML = shuffle(chosen.slice()).map(it=>
     `<div class="drag-chip" data-chip="${it.id}">${it.en}</div>`).join('');
   document.getElementById('dragCount').textContent = '0/'+chosen.length;
@@ -4212,7 +4241,7 @@ function wireDragChips(){
         if(target && target.dataset.target===chipId){
           target.classList.add('filled');
           const item = dragState.items.find(i=>i.id===chipId);
-          target.innerHTML = `<span class="dt-emoji ${emojiSizeClass(item.en)}">${item.emoji}</span>`;
+          target.innerHTML = `<span class="dt-emoji ${emojiSizeClass(item.en)}">${pic(item)}</span>`;
           chip.classList.add('placed');
           recordMastery(item.en, true);
           dragState.placed++;
@@ -4648,7 +4677,7 @@ function renderVocabGrid(){
   const d = LETTER_LESSON_DATA[lessonState.letter];
   document.getElementById('lessonVocabGrid').innerHTML = d.vocab.map((v,i)=>{
     const done = lessonState.vocabPracticed.has(v.en);
-    return `<button class="word-card" onclick="openLessonVocab(${i})">${done?`<span class="w-done">${ICONS.check}</span>`:''}<div class="pic">${v.emoji}</div><div class="w-en">${v.en}</div></button>`;
+    return `<button class="word-card" onclick="openLessonVocab(${i})">${done?`<span class="w-done">${ICONS.check}</span>`:''}<div class="pic">${pic(v)}</div><div class="w-en">${v.en}</div></button>`;
   }).join('');
 }
 function openLessonVocab(i){
@@ -4656,7 +4685,7 @@ function openLessonVocab(i){
   resetWordOverlayDefaults();
   const d = LETTER_LESSON_DATA[lessonState.letter];
   const v = d.vocab[i];
-  document.getElementById('wdPic').textContent = v.emoji;
+  document.getElementById('wdPic').innerHTML = pic(v);
   document.getElementById('wdWord').textContent = v.en;
   document.getElementById('wdSentence').textContent = '"'+v.sentence+'"';
   setSpeakTarget(v.en+'. '+v.sentence);
@@ -4741,7 +4770,7 @@ function renderWords(){
     const done = STATE.wordsDone.includes(w.id);
     return `<button class="word-card" onclick="openWord('${w.id}')">
       ${done?`<span class="w-done">${ICONS.check}</span>`:''}
-      <div class="pic">${w.emoji}</div><div class="w-en">${w.en}</div>
+      <div class="pic">${pic(w)}</div><div class="w-en">${w.en}</div>
     </button>`;
   }).join('');
   document.getElementById('wordsCount').textContent = STATE.wordsDone.length+'/12';
@@ -4757,7 +4786,7 @@ function openWord(id){
   playPop();
   resetWordOverlayDefaults();
   activeWord = WORDS.find(w=>w.id===id);
-  document.getElementById('wdPic').textContent = activeWord.emoji;
+  document.getElementById('wdPic').innerHTML = pic(activeWord);
   document.getElementById('wdWord').textContent = activeWord.en;
   document.getElementById('wdSentence').textContent = '"'+activeWord.sentence+'"';
   setSpeakTarget(activeWord.en+'. '+activeWord.sentence);
@@ -4787,7 +4816,7 @@ function startSingleWordQuiz(){
    LEVEL 3 — CATEGORY WORLDS
    ============================================================ */
 let activeCat = null;
-function catItems(cat){ return cat.items.map((it,i)=>({id:cat.key+'_'+i, en:it[0], emoji:it[1]})); }
+function catItems(cat){ return cat.items.map((it,i)=>({id:cat.key+'_'+i, en:it[0], emoji:it[1], img:imgFor(cat.key,it[0])})); }
 
 /* ============================================================
    CHECKPOINT: THE ROAD — first stage of the assessment adventure.
@@ -4827,7 +4856,7 @@ function renderWordCheckQuestion(){
   const distractors = shuffle(wordCheckState.pool.filter(p=>p.id!==q.id && p.en!==q.en)).slice(0,3);
   const choices = shuffle([q, ...distractors]);
   document.getElementById('quizChoices').innerHTML = choices.map(c=>
-    `<button class="choice" data-id="${c.id}" onclick="answerWordCheck('${c.id}', event)"><span>${c.emoji}</span><span class="clabel">${c.en}</span></button>`).join('');
+    `<button class="choice" data-id="${c.id}" onclick="answerWordCheck('${c.id}', event)"><span>${pic(c)}</span><span class="clabel">${c.en}</span></button>`).join('');
   setTimeout(()=>speak(q.en, 0.95), 300);
 }
 function repeatWordCheckAudio(){ const q = wordCheckState.questions[wordCheckState.idx]; speak(q.en, 0.95); }
@@ -5051,7 +5080,7 @@ function renderCatDetail(){
     const done = doneIds.includes(it.id);
     return `<button class="word-card" onclick="openCatWord('${it.id}')">
       ${done?`<span class="w-done">${ICONS.check}</span>`:''}
-      <div class="pic">${it.emoji}</div><div class="w-en">${it.en}</div>
+      <div class="pic">${pic(it)}</div><div class="w-en">${it.en}</div>
     </button>`;
   }).join('');
   const pct = Math.round(doneIds.length/items.length*100);
@@ -5085,7 +5114,7 @@ function openCatWord(id){
   resetWordOverlayDefaults();
   const items = catItems(activeCat);
   activeCatWord = items.find(i=>i.id===id);
-  document.getElementById('wdPic').textContent = activeCatWord.emoji;
+  document.getElementById('wdPic').innerHTML = pic(activeCatWord);
   document.getElementById('wdWord').textContent = activeCatWord.en;
   const sentence = (activeCat.key==='actions' && ACTION_SENTENCES[activeCatWord.en])
     ? ACTION_SENTENCES[activeCatWord.en]
