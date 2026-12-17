@@ -160,3 +160,6 @@ Sheets: animalsA-01, animalsB-01, objectsC-01, objectsD-01, foodE-01, miscF-01, 
 - objectsC had a radial vignette: re-cut with a local background estimate (median-filtered 1/8 downscale). ring/key cut without hole-filling. zoo cut by brightness (stone is lighter than the shadow).
 - Letter lessons: 85 of 104 vocab words now have a picture via WS_IMG_WORDS. Left as emoji: Fire Garden Heart Insect Ink Jar King Nose Pizza Queen Question Mark Quilt Quiet Unicorn Up Arrow X-ray Yellow Zero Zigzag.
 - Unused so far: school, mosque, supermarket, table, fridge, bookshelf, trophy, beachball.
+
+## Spark mascot trials (3 credits) — NOT used in the app
+Reference = crop of the splash screen. All three trials drifted from the real silhouette (five-pointed star instead of the 4-lobed blob), added glow halos, and trial 1 was flat 2D with extra limbs in poses. Decision: keep the existing recolorable SVG Spark (6 aura presets via CSS vars) and animate/extend it in code. Files in art/spark-trials/.
