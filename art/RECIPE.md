@@ -163,3 +163,6 @@ Sheets: animalsA-01, animalsB-01, objectsC-01, objectsD-01, foodE-01, miscF-01, 
 
 ## Spark mascot trials (3 credits) — NOT used in the app
 Reference = crop of the splash screen. All three trials drifted from the real silhouette (five-pointed star instead of the 4-lobed blob), added glow halos, and trial 1 was flat 2D with extra limbs in poses. Decision: keep the existing recolorable SVG Spark (6 aura presets via CSS vars) and animate/extend it in code. Files in art/spark-trials/.
+
+## Release notes
+- sw.js: service worker (shell network-first, art precached). Bump VERSION in sw.js whenever art/app changes or the shell changes; regenerate the ART list (ls art/app).

@@ -5519,5 +5519,11 @@ window.addEventListener('load', ()=> setTimeout(maybeShowInstall, 4000));
     <button class="ic-no" onclick="dismissInstall()">Later</button>
   </div>
 </div>
+<script>
+/* PWA: register the service worker (offline + installable). Never blocks the app. */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
 </body>
 </html>
