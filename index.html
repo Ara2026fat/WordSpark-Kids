@@ -1581,14 +1581,16 @@ function findCat(key){ return CATEGORIES.find(c=>c.key===key); }
 
 /* ---- 3D art (art/app/*.webp) — the emoji stays as the fallback for any word without a picture ---- */
 const WS_IMG_CAT = {
-  animals:{Dog:'dog',Cat:'cat',Lion:'lion',Elephant:'elephant',Rabbit:'rabbit',Bear:'bear',Monkey:'monkey',Horse:'horse',Duck:'duck'},
-  fruits:{Apple:'apple',Banana:'banana',Orange:'orange',Grapes:'grapes',Strawberry:'strawberry',Watermelon:'watermelon',Mango:'mango',Pineapple:'pineapple'},
-  ocean:{Fish:'fish',Shark:'shark',Whale:'whale',Octopus:'octopus',Crab:'crab',Starfish:'starfish',Dolphin:'dolphin',Turtle:'turtle',Jellyfish:'jellyfish'},
-  school:{Book:'book',Pencil:'pencil',Bag:'bag',Scissors:'scissors',Ruler:'ruler',Crayon:'crayon',Notebook:'notebook',Marker:'marker',Clock:'clock'},
-  venus:{Cloudy:'cloud'},
-  earth:{Tree:'tree',Flower:'flower',Mountain:'mountain',River:'river',Forest:'pine',Moon:'moon',Star:'star'},
+  animals:{Dog:'dog',Cat:'cat',Lion:'lion',Elephant:'elephant',Rabbit:'rabbit',Bear:'bear',Monkey:'monkey',Horse:'horse',Duck:'duck',Tiger:'tiger'},
+  fruits:{Apple:'apple',Banana:'banana',Orange:'orange',Grapes:'grapes',Strawberry:'strawberry',Watermelon:'watermelon',Mango:'mango',Pineapple:'pineapple',Peach:'peach',Cherry:'cherry'},
+  ocean:{Fish:'fish',Shark:'shark',Whale:'whale',Octopus:'octopus',Crab:'crab',Starfish:'starfish',Dolphin:'dolphin',Turtle:'turtle',Jellyfish:'jellyfish',Ship:'ship'},
+  school:{Book:'book',Pencil:'pencil',Bag:'bag',Scissors:'scissors',Ruler:'ruler',Crayon:'crayon',Notebook:'notebook',Marker:'marker',Clock:'clock',Chair:'chair'},
+  mercury:{Door:'door',Window:'window',Chair:'chair',Lamp:'lamp'},
+  venus:{Sunny:'sunny',Rainy:'rainy',Cloudy:'cloud',Windy:'windy',Hot:'hot',Cold:'cold',Snowy:'snowy',Stormy:'stormy',Foggy:'foggy',Icy:'icy'},
+  uranus:{Park:'park',Store:'store',Library:'library',Farm:'farm',Market:'market',Bank:'bank',Bakery:'bakery'},
+  earth:{Tree:'tree',Flower:'flower',Mountain:'mountain',River:'river',Forest:'pine',Moon:'moon',Star:'star',Sun:'sunny'},
   mars:{Car:'car',Bus:'bus',Train:'train',Plane:'plane',Bike:'bike',Boat:'boat',Truck:'truck',Helicopter:'helicopter',Rocket:'rocket'},
-  neptune:{Carrot:'carrot',Tomato:'tomato',Potato:'potato',Bread:'bread',Rice:'rice',Cheese:'cheese',Fish:'fish2',Salad:'salad'},
+  neptune:{Carrot:'carrot',Tomato:'tomato',Potato:'potato',Bread:'bread',Rice:'rice',Cheese:'cheese',Fish:'fish2',Salad:'salad',Egg:'egg'},
   pluto:{Astronaut:'astronaut',Alien:'alien',Telescope:'telescope',Comet:'comet',Spaceship:'spaceship',Star:'star',Planet:'planet',Satellite:'satellite',Meteor:'meteor'}
 };
 /* For lesson / first-word lists that have no category: only words whose picture is unambiguous */
