@@ -149,3 +149,6 @@ ARAFAT ALRAJHI © 2026
 
 ## Round 4 — sports (1 credit)
 - sports-01 (navy bg): football basketball tennis volleyball rope goggles shoe skate trophy — all pass. Boxing left as emoji; trophy unused for now. Cycling reuses `bike`.
+
+## Round 5 — home (1 credit)
+- home-01 (navy bg): sofa bed stove bathtub tv wardrobe table fridge bookshelf. The sheet had baked-in soft shadows and neighbour overlap, so objects were re-cut with a custom mask (shadow = darker-than-bg, keep component nearest cell centre). TV bezel recovered by growing neutral-dark pixels only. table/fridge/bookshelf unused yet. Bedroom -> wardrobe (the sleeping-person emoji clashed).
