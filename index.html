@@ -3243,7 +3243,7 @@ const WORLD_ICONS = {
     <path d="M34,74 Q40,88 40,92 Q46,88 46,74 Z" fill="#FFD166"/>`,
 };
 /* 3D island art (art/app/island-<name>.webp). Keys without art keep the drawn SVG island. */
-const ISLAND_IMG = {alphabet:'island-alphabet', words:'island-words', numbers:'island-numbers', opposites:'island-opposites', animals:'island-animals', fruits:'island-fruits', colors:'island-colors', shapes:'island-shapes', family:'island-family', body:'island-body', feelings:'island-feelings', school:'island-school', actions:'island-actions', ocean:'island-ocean'};
+const ISLAND_IMG = {alphabet:'island-alphabet', words:'island-words', numbers:'island-numbers', opposites:'island-opposites', animals:'island-animals', fruits:'island-fruits', colors:'island-colors', shapes:'island-shapes', family:'island-family', body:'island-body', feelings:'island-feelings', school:'island-school', actions:'island-actions', ocean:'island-ocean', season_summer:'island-summer', season_spring:'island-spring', season_autumn:'island-autumn', season_winter:'island-winter'};
 function islandArtHtml(key, cls){
   const f = ISLAND_IMG[key];
   if(!f) return '';
@@ -3407,11 +3407,12 @@ function renderMap(){
     if(n.kind==='season'){
       const seasonKey = n.key.replace('season_','');
       const seasonSvg = (PLANET_ICONS[seasonKey] || PLANET_ICONS.summer)(i);
+      const seasonArt = islandArtHtml(n.key, 'island-img');
       return `<div class="map-row ${aligns[i%aligns.length]} map-row-enter" style="animation-delay:${(i*0.06).toFixed(2)}s">
         <div class="world-wrap" id="world-${n.key}">
           ${mascot}
-          <button class="world ${unlocked?'':'locked'}" data-idx="${i}" onclick="worldTap(${i})">
-            <svg class="world-scene" viewBox="0 0 100 100">${seasonSvg}</svg>
+          <button class="world ${seasonArt?'island-art':''} ${unlocked?'':'locked'}" data-idx="${i}" onclick="worldTap(${i})">
+            ${seasonArt || `<svg class="world-scene" viewBox="0 0 100 100">${seasonSvg}</svg>`}
             ${unlocked?check:`<div class="lock-badge">${ICONS.lock}</div>`}
           </button>
           <div class="world-label">${n.title}</div>

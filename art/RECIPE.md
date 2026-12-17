@@ -172,3 +172,7 @@ Reference = crop of the splash screen. All three trials drifted from the real si
 - Raw 2048px PNGs: `art/islands/<name>-raw.png`. Cut with `python3 art/tools/cut_island.py art/islands/<n>-raw.png <n>` (add a 3rd arg `nofill` for islands with see-through gaps, e.g. shapes pavilion) → `art/app/island-<n>.webp` (1024px tall, alpha).
 - Wired via `ISLAND_IMG` / `islandArtHtml()` / `setHeroIsland()` in index.html; `.world.island-art` CSS. SW bumped to ws-v2 (183 art files).
 - Colors and Body were regenerated (4 credits): v1 kept as `art/islands/*-v1-raw.png` (rainbow / face statue); new Color Village has no rainbow (cut with `nofill` for the palette hole), Body Kingdom is a crowned teddy bear before a toy castle.
+
+## Round 8 — Season islands (4)
+- summer / spring / autumn / winter: nano_banana_pro 2k, 2 credits each (8 total), same references as round 7. Summer and spring cut with `nofill` (sky visible through palm/branches). Wired through `ISLAND_IMG` keys `season_*`; SW bumped to ws-v3 (187 art files).
+- No pumpkins / snowman / Christmas items on purpose. Summer came out without the requested sun (scene still reads as summer).
