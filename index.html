@@ -373,6 +373,21 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
   box-shadow:0 7px 0 rgba(0,0,0,.14), 0 12px 16px rgba(0,0,0,.22), inset 0 3px 5px rgba(255,255,255,.15), inset 0 -6px 9px rgba(0,0,0,.2);
 }
 .world.locked .world-scene{filter:saturate(.92);}
+
+/* 3D floating islands (free-floating, no circle frame) */
+.world.island-art{width:132px;height:auto;border:0;border-radius:0;background:none;overflow:visible;box-shadow:none;}
+.world.island-art::after{display:none;}
+.world.island-art .island-img{width:132px;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 12px 10px rgba(0,0,0,.28));-webkit-user-drag:none;}
+.world.island-art.locked{box-shadow:none;}
+.world.island-art.locked .island-img{filter:grayscale(.65) brightness(.72) drop-shadow(0 10px 8px rgba(0,0,0,.25));}
+.world.island-art:active{box-shadow:none;}
+.world.island-art.celebrating{animation:islandPulse 1s ease-in-out infinite;box-shadow:none;}
+@keyframes islandPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+.world.island-art .lock-badge{bottom:auto;right:auto;top:34%;left:50%;transform:translateX(-50%);width:34px;height:34px;}
+.world.island-art .lock-badge svg{width:17px;height:17px;}
+.world.island-art .trophy-badge{top:14%;right:2px;}
+.world-hero .hero-island.art{width:auto;height:112px;border:0;border-radius:0;background:none !important;overflow:visible;box-shadow:none;}
+.world-hero .hero-island.art .hero-island-img{height:112px;width:auto;display:block;margin:0 auto;filter:drop-shadow(0 8px 8px rgba(0,0,0,.28));pointer-events:none;}
 .world:active{
   transform:translateY(4px) scale(.97);
   transition:transform .08s ease, box-shadow .08s ease;
@@ -3227,6 +3242,20 @@ const WORLD_ICONS = {
     <path d="M28,74 L19,84 L28,80 Z M52,74 L61,84 L52,80 Z" fill="#E5493B"/>
     <path d="M34,74 Q40,88 40,92 Q46,88 46,74 Z" fill="#FFD166"/>`,
 };
+/* 3D island art (art/app/island-<name>.webp). Keys without art keep the drawn SVG island. */
+const ISLAND_IMG = {alphabet:'island-alphabet', words:'island-words', numbers:'island-numbers', opposites:'island-opposites', animals:'island-animals', fruits:'island-fruits', colors:'island-colors', shapes:'island-shapes', family:'island-family', body:'island-body', feelings:'island-feelings', school:'island-school', actions:'island-actions', ocean:'island-ocean'};
+function islandArtHtml(key, cls){
+  const f = ISLAND_IMG[key];
+  if(!f) return '';
+  const fallback = "this.style.display='none'";
+  return `<img class="${cls||'island-img'}" src="art/app/${f}.webp" alt="" decoding="async" draggable="false" onerror="${fallback}">`;
+}
+function setHeroIsland(el, key, pct){
+  if(!el) return;
+  const art = islandArtHtml(key, 'hero-island-img');
+  el.classList.toggle('art', !!art);
+  el.innerHTML = art || worldSceneSVG(key, pct, false);
+}
 function worldSceneSVG(key, pct, locked){
   const sky = WORLD_BG[key] || ['#cfd6e0','#9aa7bb'];
   const bg = locked ? lerpColor(sky[0], sky[1], 0.42) : lerpColor(sky[0], sky[1], Math.max(0.18, pct));
@@ -3405,11 +3434,12 @@ function renderMap(){
         </div>
       </div>`;
     }
-    const sceneHtml = worldSceneSVG(n.key, scenePct, !unlocked);
+    const artHtml = islandArtHtml(n.key, 'island-img');
+    const sceneHtml = artHtml || worldSceneSVG(n.key, scenePct, !unlocked);
     return `<div class="map-row ${aligns[i%aligns.length]} map-row-enter" style="animation-delay:${(i*0.06).toFixed(2)}s">
       <div class="world-wrap" id="world-${n.key}">
         ${mascot}
-        <button class="world ${unlocked?'':'locked'} ${isCelebrating?'celebrating':''}" ${style} data-idx="${i}" onclick="worldTap(${i})">
+        <button class="world ${artHtml?'island-art':''} ${unlocked?'':'locked'} ${isCelebrating?'celebrating':''}" ${style} data-idx="${i}" onclick="worldTap(${i})">
           ${sceneHtml}
           ${unlocked?check:`<div class="lock-badge">${ICONS.lock}</div>`}
         </button>
@@ -3527,7 +3557,7 @@ function renderAlphabet(){
   document.getElementById('alphaCount').textContent = STATE.lettersDone.length+'/26';
   document.getElementById('alphaProgFill').style.width = (STATE.lettersDone.length/26*100)+'%';
   const heroEl = document.getElementById('alphaHeroIsland');
-  if(heroEl) heroEl.innerHTML = worldSceneSVG('alphabet', STATE.lettersDone.length/26, false);
+  setHeroIsland(heroEl, 'alphabet', STATE.lettersDone.length/26);
 }
 /* Every letter A-Z has a full LETTER_LESSON_DATA entry, so this always
    opens the full lesson. Kept as its own function (rather than inlining
@@ -5112,7 +5142,7 @@ function openCategory(key){
   hero.style.setProperty('--hc1', sky[0]);
   hero.style.setProperty('--hc2', sky[1]);
   const pct = (STATE.catProgress[key]||[]).length / activeCat.items.length;
-  document.getElementById('catHeroIsland').innerHTML = worldSceneSVG(key, pct, false);
+  setHeroIsland(document.getElementById('catHeroIsland'), key, pct);
   renderCatDetail();
   showScreen('screenCategoryDetail');
 }
@@ -5130,7 +5160,7 @@ function renderCatDetail(){
   const pct = Math.round(doneIds.length/items.length*100);
   document.getElementById('catProgFill').style.width = pct+'%';
   const heroEl = document.getElementById('catHeroIsland');
-  if(heroEl) heroEl.innerHTML = worldSceneSVG(activeCat.key, doneIds.length/items.length, false);
+  setHeroIsland(heroEl, activeCat.key, doneIds.length/items.length);
   renderActivityButtons(activeCat.key, items, 'catActivities');
 }
 let activeCatWord = null;

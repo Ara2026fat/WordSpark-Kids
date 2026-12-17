@@ -166,3 +166,9 @@ Reference = crop of the splash screen. All three trials drifted from the real si
 
 ## Release notes
 - sw.js: service worker (shell network-first, art precached). Bump VERSION in sw.js whenever art/app changes or the shell changes; regenerate the ART list (ls art/app).
+
+## Round 7 — 3D floating islands (14)
+- One island per generation (nano_banana_pro, 2k, 1:1, 2 credits each = 28 total), references: style sheet + first approved island (Alphabet) for a consistent base shape. Navy #1E1A4A background, no shadow, no text, no people, no religious symbols.
+- Raw 2048px PNGs: `art/islands/<name>-raw.png`. Cut with `python3 art/tools/cut_island.py art/islands/<n>-raw.png <n>` (add a 3rd arg `nofill` for islands with see-through gaps, e.g. shapes pavilion) → `art/app/island-<n>.webp` (1024px tall, alpha).
+- Wired via `ISLAND_IMG` / `islandArtHtml()` / `setHeroIsland()` in index.html; `.world.island-art` CSS. SW bumped to ws-v2 (183 art files).
+- Colors and Body were regenerated (4 credits): v1 kept as `art/islands/*-v1-raw.png` (rainbow / face statue); new Color Village has no rainbow (cut with `nofill` for the palette hole), Body Kingdom is a crowned teddy bear before a toy castle.
