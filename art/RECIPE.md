@@ -192,3 +192,9 @@ Reference = crop of the splash screen. All three trials drifted from the real si
 ## Round 11 — Sea backdrop + dev buttons
 - `#seaBg` (fixed, z-index -1): turquoise gradient + two drifting SVG wave tiles (CSS transform only, paused when invisible). Opacity follows scroll between the Islands banner and the End-of-Islands banner (`updateSeaBg`), stars fade while it shows. Island ambient decorations now use the 3D sea animals from art/app (whale, dolphin, fish, crab, turtle, jellyfish, starfish, octopus).
 - Dev-only bar on the map (only when DEV_MODE): "Finish island" passes the next unfinished island and plays celebration + journey scene; "Reset" clears island passed flags and replays scenes. SW ws-v6.
+
+
+---
+**Raw/source art is no longer in `main`** (it was ~175 MB and never used by the app). It lives on the `art-source` branch:
+`art/islands`, `art/raw`, `art/sheets`, `art/objects`, `art/spark-trials`.
+To regenerate or re-cut: `git checkout art-source -- art/islands` (etc.), work, then commit only the final `art/app/*.webp` to `main`.
