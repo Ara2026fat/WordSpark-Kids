@@ -3542,25 +3542,26 @@ function renderMap(){
 const JOURNEY_PACKS = {
   sea:{
     clips:[
-      ['44868','Coral','مرجان'],['47402','Fish','سمك'],['8542','Clownfish','سمكة المهرّج'],['27693','Turtle','سلحفاة'],
-      ['44978','Reef','شعاب'],['4133','Dolphin','دلفين'],['45404','Jellyfish','قنديل البحر'],['35659','Light','ضوء']
+      ['265140','Coral','مرجان'],['251963','Fish','سمك'],['265145','Clownfish','سمكة المهرّج'],['161578','Turtle','سلحفاة'],
+      ['259359','Reef','شعاب'],['316029','Dolphin','دلفين'],['174400','Jellyfish','قنديل البحر'],['20906','Seabed','قاع البحر']
     ],
     animWords:[['Fish','سمك'],['Coral','مرجان'],['Turtle','سلحفاة']],
     caption:'Sailing to'
   },
   sky:{
     clips:[
-      ['45272','Clouds','غيوم'],['45276','Sunflower','دوّار الشمس'],['10050','Leaves','أوراق'],['44904','Breeze','نسيم'],
-      ['3352','Snow','ثلج'],['35040','Fog','ضباب'],['48889','Blossom','زهرة'],['4276','Butterfly','فراشة']
+      ['170692','Sunflower','دوّار الشمس'],['11496','Sunset','غروب'],['185947','Trees','أشجار'],['137879','Leaf','ورقة'],
+      ['3352','Snow','ثلج'],['268528','Blossom','زهرة'],['4276','Butterfly','فراشة'],
+      ['108610','Snowflakes','ندف الثلج'],['143497','Branches','أغصان']
     ],
-    perKey:{season_summer:[0,1], season_autumn:[2,3], season_winter:[4,5], season_spring:[6,7]},
+    perKey:{season_summer:[0,1], season_autumn:[2,3], season_winter:[4,7,8], season_spring:[5,6]},
     caption:'Heading to', icon:'🌤️'
   }
 };
 const JOURNEY_ISLAND_KEYS = ['alphabet','words','numbers','opposites','animals','fruits','colors','shapes','family','body','feelings','school','actions','ocean'];
-/* Video is OFF until every clip has a commercial-use licence (Pexels/Pixabay/own).
+/* Every clip here has a commercial-use licence — see art/scenes/video/LICENSES.md.
    Mixkit "Restricted" clips are personal-use only — never ship them. */
-const JOURNEY_VIDEO_ON = {sea:false, sky:false};
+const JOURNEY_VIDEO_ON = {sea:true, sky:true};
 function journeyMode(packKey){
   if(!JOURNEY_VIDEO_ON[packKey]) return 'anim';
   try{
