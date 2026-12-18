@@ -734,6 +734,9 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 @keyframes octoDrift{0%,100%{transform:translate3d(0,-50%,0)}50%{transform:translate3d(calc(var(--tx) * .4),calc(-50% - 14px),0)}}
 @keyframes octoPulse{0%,100%{transform:scale(1,1)}50%{transform:scale(.94,1.08)}}
 [id^="world-season_"] .world-label{background:rgba(36,26,69,.78);color:#fff!important;padding:2px 10px;border-radius:999px;text-shadow:none}
+.jy-space{inset:0;background:radial-gradient(ellipse at 30% 25%,#3A2478 0%,#1B1252 45%,#090626 100%)}
+.jy-orb{position:absolute;left:50%;top:44%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3,#7CC6FF 35%,#3B63C9 70%,#142A6E);box-shadow:0 0 60px 10px rgba(124,198,255,.45);animation:jyBob 5s ease-in-out infinite}
+.jy-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:spTwinkle var(--t,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
 /* ===== Planets: gentle continuous orbit ===== */
 .world.island-art.planet-art .island-img{animation:planetOrbit var(--po,9s) linear infinite;animation-delay:var(--pd,0s);will-change:transform}
 @keyframes planetOrbit{from{transform:rotate(0deg) translateX(5px) rotate(0deg)}to{transform:rotate(360deg) translateX(5px) rotate(-360deg)}}
@@ -758,10 +761,10 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 .space-bg .neb1{width:340px;height:340px;left:-120px;top:8%;background:radial-gradient(rgba(255,90,160,.40),transparent 70%);animation:nebDrift 26s ease-in-out infinite alternate}
 .space-bg .neb2{width:380px;height:380px;right:-140px;top:42%;background:radial-gradient(rgba(70,140,255,.38),transparent 70%);animation:nebDrift 32s ease-in-out infinite alternate-reverse}
 .space-bg .neb3{width:300px;height:300px;left:10%;bottom:-80px;background:radial-gradient(rgba(150,90,255,.38),transparent 70%);animation:nebDrift 29s ease-in-out infinite alternate}
-.space-bg .tw{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twinkle var(--t,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+.space-bg .tw{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:spTwinkle var(--t,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
 .space-bg .shoot{position:absolute;top:12%;left:70%;width:90px;height:2px;background:linear-gradient(90deg,#fff,rgba(255,255,255,0));transform:rotate(28deg);opacity:0;animation:shoot 9s ease-in infinite 2s}
 @keyframes nebDrift{to{transform:translate3d(40px,30px,0) scale(1.15)}}
-@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes spTwinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
 @keyframes shoot{0%{opacity:0;transform:translate3d(0,0,0) rotate(28deg)}4%{opacity:1}14%{opacity:0;transform:translate3d(-260px,140px,0) rotate(28deg)}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ambient-deco.art,.ambient-deco.art *,.world.island-art.planet-art .island-img,.sec-bg *{animation:none!important}}
 </style>
@@ -3628,12 +3631,20 @@ const JOURNEY_PACKS = {
     ],
     perKey:{season_summer:[0,1], season_autumn:[2,3], season_winter:[4,7,8], season_spring:[5,6]},
     caption:'Heading to', icon:'🌤️'
+  },
+  space:{
+    clips:[
+      ['228975','Earth','الأرض'],['224141','Mercury','عطارد'],['202235','Planet','كوكب'],['133151','Rings','حلقات'],
+      ['217932','Nebula','سديم'],['107129','Galaxy','مجرّة'],['223164','Stars','نجوم'],['208577','Moon','القمر']
+    ],
+    perKey:{mercury:[1], venus:[4], earth:[0], mars:[2], jupiter:[3], saturn:[3], uranus:[5], neptune:[6], pluto:[7]},
+    caption:'Flying to', icon:'🚀'
   }
 };
 const JOURNEY_ISLAND_KEYS = ['alphabet','words','numbers','opposites','animals','fruits','colors','shapes','family','body','feelings','school','actions','ocean'];
 /* Every clip here has a commercial-use licence — see art/scenes/video/LICENSES.md.
    Mixkit "Restricted" clips are personal-use only — never ship them. */
-const JOURNEY_VIDEO_ON = {sea:true, sky:true};
+const JOURNEY_VIDEO_ON = {sea:true, sky:true, space:true};
 function journeyMode(packKey){
   if(!JOURNEY_VIDEO_ON[packKey]) return 'anim';
   try{
@@ -3657,8 +3668,14 @@ function skyAnimHtml(key){
   }
   return `<div class="jy-layer jy-sky ${kind}"></div>${kind==='summer'?'<div class="jy-sun"></div>':''}${ps}`;
 }
+function spaceAnimHtml(){
+  let st=''; const r=Math.random;
+  for(let i=0;i<30;i++) st+=`<span class="jy-star" style="left:${(r()*98).toFixed(1)}%;top:${(r()*98).toFixed(1)}%;--t:${(2+r()*3).toFixed(1)}s;--dl:-${(r()*4).toFixed(1)}s"></span>`;
+  return `<div class="jy-layer jy-space"></div><div class="jy-orb"></div>${st}`;
+}
 function journeyAnimHtml(packKey, key){
   if(packKey==='sky') return skyAnimHtml(key);
+  if(packKey==='space') return spaceAnimHtml();
   const R='art/scenes/reef/';
   const fish=(f,top,w,d,dl,cls,bob)=>`<div class="jy-fish ${cls||''}" style="top:${top}%;width:${w}px;--d:${d}s;--dl:${dl}s"><div class="bob" style="--bob:${bob||3.4}s"><img src="${R}${f}.webp" alt="" onerror="this.style.display='none'"></div></div>`;
   let bubbles='';
@@ -3827,7 +3844,7 @@ function updateDevBar(){
   }
   bar.style.display = 'flex';
 }
-const DEV_ORDER = ()=>JOURNEY_ISLAND_KEYS.concat(['season_summer','season_autumn','season_winter','season_spring']);
+const DEV_ORDER = ()=>JOURNEY_ISLAND_KEYS.concat(['season_summer','season_autumn','season_winter','season_spring','mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','pluto']);
 function devFinishIsland(){
   const key = DEV_ORDER().find(k=>{ const n = MAP_WORLDS.find(w=>w.key===k); return n && !worldProgress(n).passed; });
   if(!key){ showToast('All finished — tap Reset'); return; }
@@ -3843,7 +3860,7 @@ function devFinishIsland(){
 }
 function devResetIslands(){
   if(!confirm('Developer: reset islands + seasons and replay scenes?')) return;
-  const catKeys = JOURNEY_ISLAND_KEYS.map(k=>{ const n = MAP_WORLDS.find(w=>w.key===k); return n && n.catKey; }).filter(Boolean);
+  const catKeys = DEV_ORDER().map(k=>{ const n = MAP_WORLDS.find(w=>w.key===k); return n && n.catKey; }).filter(Boolean);
   STATE.badges = STATE.badges.filter(b=>b.id!=='world_alphabet' && b.id!=='world_words');
   STATE.catQuizPassed = STATE.catQuizPassed.filter(k=>catKeys.indexOf(k)<0);
   STATE.scenesSeen = [];
@@ -3855,11 +3872,12 @@ function maybePlayJourney(idx){
     const node = MAP_WORLDS[idx];
     const isSea = node && JOURNEY_ISLAND_KEYS.indexOf(node.key) >= 0;
     const isSky = node && JOURNEY_PACKS.sky.perKey[node.key];
-    if(!isSea && !isSky) return;
+    const isSpace = node && JOURNEY_PACKS.space.perKey[node.key];
+    if(!isSea && !isSky && !isSpace) return;
     if(!STATE.scenesSeen) STATE.scenesSeen = [];
     if(STATE.scenesSeen.includes(node.key)) return;
     STATE.scenesSeen.push(node.key); saveState();
-    playJourneyScene(isSky ? 'sky' : 'sea', idx);
+    playJourneyScene(isSky ? 'sky' : isSpace ? 'space' : 'sea', idx);
   }catch(e){ console.error('journey scene', e); }
 }
 function playIslandCelebration(idx){
