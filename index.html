@@ -381,6 +381,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 .world.island-art.locked{box-shadow:none;}
 .world.island-art.locked .island-img{filter:grayscale(.65) brightness(.72) drop-shadow(0 10px 8px rgba(0,0,0,.25));}
 .world.island-art:active{box-shadow:none;}
+.world.island-art.planet-art{width:104px;}
+.world.island-art.planet-art .island-img{width:104px;max-height:118px;object-fit:contain;}
 .world.island-art.celebrating{animation:islandPulse 1s ease-in-out infinite;box-shadow:none;}
 @keyframes islandPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
 .world.island-art .lock-badge{bottom:auto;right:auto;top:34%;left:50%;transform:translateX(-50%);width:34px;height:34px;}
@@ -3243,7 +3245,7 @@ const WORLD_ICONS = {
     <path d="M34,74 Q40,88 40,92 Q46,88 46,74 Z" fill="#FFD166"/>`,
 };
 /* 3D island art (art/app/island-<name>.webp). Keys without art keep the drawn SVG island. */
-const ISLAND_IMG = {alphabet:'island-alphabet', words:'island-words', numbers:'island-numbers', opposites:'island-opposites', animals:'island-animals', fruits:'island-fruits', colors:'island-colors', shapes:'island-shapes', family:'island-family', body:'island-body', feelings:'island-feelings', school:'island-school', actions:'island-actions', ocean:'island-ocean', season_summer:'island-summer', season_spring:'island-spring', season_autumn:'island-autumn', season_winter:'island-winter'};
+const ISLAND_IMG = {alphabet:'island-alphabet', words:'island-words', numbers:'island-numbers', opposites:'island-opposites', animals:'island-animals', fruits:'island-fruits', colors:'island-colors', shapes:'island-shapes', family:'island-family', body:'island-body', feelings:'island-feelings', school:'island-school', actions:'island-actions', ocean:'island-ocean', season_summer:'island-summer', season_spring:'island-spring', season_autumn:'island-autumn', season_winter:'island-winter', mercury:'island-planet-mercury', venus:'island-planet-venus', earth:'island-planet-earth', mars:'island-planet-mars', jupiter:'island-planet-jupiter', saturn:'island-planet-saturn', uranus:'island-planet-uranus', neptune:'island-planet-neptune', pluto:'island-planet-pluto'};
 function islandArtHtml(key, cls){
   const f = ISLAND_IMG[key];
   if(!f) return '';
@@ -3423,12 +3425,13 @@ function renderMap(){
       const pct2 = p.total>0 ? p.done/p.total : 0;
       const glowT = lerpColor('#5E6A75','#FFD166', pct2);
       const planetSvg = (PLANET_ICONS[n.key] || PLANET_ICONS.mercury)(i, glowT);
+      const planetArt = islandArtHtml(n.key, 'island-img');
       return `<div class="map-row ${aligns[i%aligns.length]} map-row-enter" style="animation-delay:${(i*0.06).toFixed(2)}s">
         <div class="world-wrap" id="world-${n.key}">
           ${mascot}
           <span class="planet-star s1"></span><span class="planet-star s2"></span><span class="planet-star s3"></span>
-          <button class="world planet-node ${unlocked?'':'locked'}" data-idx="${i}" onclick="worldTap(${i})">
-            <svg class="world-scene" viewBox="0 0 100 100">${planetSvg}</svg>
+          <button class="world planet-node ${planetArt?'island-art planet-art':''} ${unlocked?'':'locked'}" data-idx="${i}" onclick="worldTap(${i})">
+            ${planetArt || `<svg class="world-scene" viewBox="0 0 100 100">${planetSvg}</svg>`}
             ${unlocked?check:`<div class="lock-badge">${ICONS.lock}</div>`}
           </button>
           <div class="world-label">${n.title}</div>

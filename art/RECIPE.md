@@ -176,3 +176,9 @@ Reference = crop of the splash screen. All three trials drifted from the real si
 ## Round 8 — Season islands (4)
 - summer / spring / autumn / winter: nano_banana_pro 2k, 2 credits each (8 total), same references as round 7. Summer and spring cut with `nofill` (sky visible through palm/branches). Wired through `ISLAND_IMG` keys `season_*`; SW bumped to ws-v3 (187 art files).
 - No pumpkins / snowman / Christmas items on purpose. Summer came out without the requested sun (scene still reads as summer).
+
+## Round 9 — Solar system planets (9)
+- mercury..pluto: nano_banana_pro 2k 1:1, 2 credits each (18) + 4 to redo Mars and Pluto = 22. First batch used the fruits style sheet as reference and it leaked fruit/bands into 6 of 9 images (Mars and Pluto had them touching the planet and could not be cut). Redo used a clean generated planet (Neptune) as the reference and the prompt says "ONLY this one planet, uniform flat navy". LESSON: use a clean single-object image as the style reference, never a multi-object sheet.
+- Cut with `cut_island.py <raw> planet-<n> nofill` (largest component drops stray fruit). Uranus: extra alpha clamp to remove a faint halo around the ring. Old Mars/Pluto raws kept in `art/islands/v1/`.
+- Venus redone (2 more credits, total 24): first golden version looked like Jupiter; v1 in art/islands/v1.
+- Wired through `ISLAND_IMG` (planet keys) + `.world.island-art.planet-art` (104px). SW ws-v4.
