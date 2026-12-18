@@ -182,3 +182,9 @@ Reference = crop of the splash screen. All three trials drifted from the real si
 - Cut with `cut_island.py <raw> planet-<n> nofill` (largest component drops stray fruit). Uranus: extra alpha clamp to remove a faint halo around the ring. Old Mars/Pluto raws kept in `art/islands/v1/`.
 - Venus redone (2 more credits, total 24): first golden version looked like Jupiter; v1 in art/islands/v1.
 - Wired through `ISLAND_IMG` (planet keys) + `.world.island-art.planet-art` (104px). SW ws-v4.
+
+## Round 10 — Journey scenes (sea)
+- Short scene after finishing each of the 14 islands (once per island, `STATE.scenesSeen`), triggered at the end of `playIslandCelebration`. `playJourneyScene(pack, idx)` in index.html; packs in `JOURNEY_PACKS` (only `sea` so far — add `sky` for seasons and `space` for planets the same way).
+- Mode by connection (`journeyMode`): real video (8 Mixkit clips, free licence, cropped 9:16 540x960, CRF 30, no audio, 0.3-1.7 MB each, 8.1 MB total, `art/scenes/video/`) on a good connection; otherwise layered animation (generated reef background + fish + coral cutouts, 0.74 MB, `art/scenes/reef/`). Video that is not playing after 3.5 s falls back to the animation. Skip button always visible. Videos are NOT cached by the service worker (Range requests); SW ws-v5.
+- Source clips (Mixkit, assets.mixkit.co/videos/<id>/<id>-720.mp4): 44868 47402 44978 8542 27693 4133 35659 45404. Layered scene cost 6 credits.
+- Demos: `demo/reef.html` (layers) and `demo/reef-video.html` (clip picker).

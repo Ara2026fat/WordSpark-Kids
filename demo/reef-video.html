@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reef video scenes — prototype</title>
+<style>
+html,body{margin:0;height:100%;background:#031a2c;overflow:hidden;font-family:'Baloo 2',system-ui,sans-serif}
+.stage{position:fixed;inset:0}
+.clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.clip.on{opacity:1}
+.vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 110px rgba(0,25,60,.5)}
+.chip{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(255,255,255,.93);color:#0b4a73;border-radius:24px;padding:8px 26px;font-weight:800;font-size:28px;box-shadow:0 8px 22px rgba(0,30,60,.4);text-align:center;opacity:0;transition:opacity .5s,transform .5s}
+.chip.on{opacity:1;transform:translateX(-50%) translateY(-6px)}
+.chip small{display:block;font-size:13px;font-weight:700;color:#3b82a8;margin-top:-4px}
+.pills{position:absolute;left:0;right:0;bottom:calc(3% + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 8px}
+.pills button{border:0;border-radius:14px;padding:6px 10px;font:700 11px 'Baloo 2',system-ui;background:rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(6px)}
+.pills button.on{background:#fff;color:#0b4a73}
+</style></head><body>
+<div class="stage" id="stage"></div>
+<div class="vig"></div>
+<div class="chip" id="chip"></div>
+<div class="pills" id="pills"></div>
+<script>
+var CLIPS=[
+ ['44868','Coral','مرجان'],['47402','Fish','سمك'],['44978','School','سرب'],['8542','Clownfish','سمكة المهرّج'],
+ ['27693','Turtle','سلحفاة'],['4133','Dolphin','دلفين'],['35659','Light','ضوء'],['45404','Jellyfish','قنديل البحر']];
+var base='../art/scenes/video/',stage=document.getElementById('stage'),chip=document.getElementById('chip'),pills=document.getElementById('pills');
+var saver=(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches;
+var els=[],cur=-1,auto=true,timer=null;
+CLIPS.forEach(function(c,i){
+  var v=document.createElement('video');v.className='clip';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload=i<2?'auto':'none';v.poster=base+c[0]+'.jpg';
+  if(!saver){v.src=base+c[0]+'.mp4';} stage.appendChild(v);els.push(v);
+  var b=document.createElement('button');b.textContent=c[1];b.onclick=function(){auto=false;show(i)};pills.appendChild(b);
+});
+function show(i){
+  if(cur>=0){els[cur].classList.remove('on');els[cur].pause();pills.children[cur].classList.remove('on')}
+  cur=i;var v=els[i];if(!saver){v.currentTime=0;v.play().catch(function(){});}
+  v.classList.add('on');pills.children[i].classList.add('on');
+  chip.classList.remove('on');setTimeout(function(){chip.innerHTML=CLIPS[i][1]+'<small>'+CLIPS[i][2]+'</small>';chip.classList.add('on')},450);
+  // warm up next clip
+  var n=els[(i+1)%els.length];if(n.preload!=='auto'){n.preload='auto';n.load();}
+}
+function loop(){show((cur+1)%CLIPS.length);timer=setTimeout(function(){if(auto)loop()},+(new URLSearchParams(location.search).get('t')||4500))}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&cur>=0)els[cur].pause();else if(cur>=0&&!saver)els[cur].play().catch(function(){})});
+loop();
+</script></body></html>

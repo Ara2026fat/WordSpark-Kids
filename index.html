@@ -383,6 +383,40 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 .world.island-art:active{box-shadow:none;}
 .world.island-art.planet-art{width:104px;}
 .world.island-art.planet-art .island-img{width:104px;max-height:118px;object-fit:contain;}
+/* ===== Journey scenes (sea) — real video, or layered animation on weak connections ===== */
+.jy{position:fixed;inset:0;z-index:8000;background:#031a2c;opacity:0;transition:opacity .6s ease;overflow:hidden}
+.jy.on{opacity:1}
+.jy-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jy-vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 110px rgba(0,25,60,.5)}
+.jy-top{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;color:#fff;font:800 17px 'Baloo 2',system-ui;text-shadow:0 2px 10px rgba(0,30,60,.6);pointer-events:none}
+.jy-top small{display:block;font:700 12px 'Baloo 2',system-ui;opacity:.9}
+.jy-chip{position:absolute;left:50%;bottom:calc(16% + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:rgba(255,255,255,.94);color:#0b4a73;border-radius:24px;padding:8px 28px;font:800 30px 'Baloo 2',system-ui;box-shadow:0 8px 22px rgba(0,30,60,.4);text-align:center;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}
+.jy-chip.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.jy-chip small{display:block;font:700 13px 'Baloo 2',system-ui;color:#3b82a8;margin-top:-4px}
+.jy-skip{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:22px;min-height:46px;padding:0 22px;font:800 16px 'Baloo 2',system-ui;background:rgba(255,255,255,.9);color:#0b4a73;box-shadow:0 6px 16px rgba(0,30,60,.35)}
+.jy-skip:active{transform:scale(.96)}
+/* layered animation (fallback) */
+.jy-layer{position:absolute;left:0;right:0;pointer-events:none;will-change:transform}
+.jy-bg{inset:-6%;background:url(art/scenes/reef/bg.webp) center/cover no-repeat;animation:jyDive 16s ease-in-out infinite alternate}
+@keyframes jyDive{from{transform:scale(1.02) translate3d(0,-2.5%,0)}to{transform:scale(1.14) translate3d(-1.5%,2.5%,0)}}
+.jy-rays{inset:0;mix-blend-mode:screen;opacity:.55;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 38px,rgba(190,240,255,.22) 56px,rgba(255,255,255,0) 90px);-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent 78%);mask-image:linear-gradient(#000 0,#000 45%,transparent 78%);animation:jyRays 9s ease-in-out infinite alternate}
+@keyframes jyRays{from{transform:translateX(-4%) skewX(-2deg);opacity:.35}to{transform:translateX(4%) skewX(2deg);opacity:.65}}
+.jy-fish{position:absolute;left:0;will-change:transform;animation:jySwimR var(--d) linear infinite;animation-delay:var(--dl,0s)}
+.jy-fish.rtl{animation-name:jySwimL}
+.jy-fish .bob{animation:jyBob var(--bob,3.2s) ease-in-out infinite}
+.jy-fish img{display:block;width:100%;height:auto}
+.jy-fish.rtl img{transform:scaleX(-1)}
+.jy-fish.far img{filter:blur(.6px) saturate(.8) brightness(.85)}
+@keyframes jySwimR{from{transform:translate3d(-40vw,0,0)}to{transform:translate3d(130vw,0,0)}}
+@keyframes jySwimL{from{transform:translate3d(130vw,0,0)}to{transform:translate3d(-40vw,0,0)}}
+@keyframes jyBob{0%,100%{transform:translateY(-8px) rotate(-1.5deg)}50%{transform:translateY(8px) rotate(1.5deg)}}
+.jy-fg{position:absolute;bottom:-3%;transform-origin:50% 100%;animation:jySway var(--sw,6s) ease-in-out infinite alternate;filter:blur(1.6px) drop-shadow(0 6px 10px rgba(0,20,50,.35))}
+.jy-fg img{display:block;width:100%;height:auto}
+@keyframes jySway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.jy-bubble{position:absolute;bottom:-30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(255,255,255,.08) 60%);animation:jyRise var(--t) linear infinite;animation-delay:var(--dl)}
+@keyframes jyRise{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}10%{opacity:.9}50%{transform:translate3d(var(--x),-50vh,0) scale(1)}100%{transform:translate3d(calc(var(--x) * -1),-105vh,0) scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.jy *{animation:none!important}}
+
 .world.island-art.celebrating{animation:islandPulse 1s ease-in-out infinite;box-shadow:none;}
 @keyframes islandPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
 .world.island-art .lock-badge{bottom:auto;right:auto;top:34%;left:50%;transform:translateX(-50%);width:34px;height:34px;}
@@ -3464,6 +3498,113 @@ function renderMap(){
     }
   }
 }
+/* ============================================================
+   JOURNEY SCENES — a short real-life scene after finishing an island.
+   Real video on a good connection; layered animation (tiny images) otherwise.
+   Add new packs (sky for seasons, space for planets) to JOURNEY_PACKS.
+   ============================================================ */
+const JOURNEY_PACKS = {
+  sea:{
+    clips:[
+      ['44868','Coral','مرجان'],['47402','Fish','سمك'],['8542','Clownfish','سمكة المهرّج'],['27693','Turtle','سلحفاة'],
+      ['44978','Reef','شعاب'],['4133','Dolphin','دلفين'],['45404','Jellyfish','قنديل البحر'],['35659','Light','ضوء']
+    ],
+    animWords:[['Fish','سمك'],['Coral','مرجان'],['Turtle','سلحفاة']],
+    caption:'Sailing to'
+  }
+};
+const JOURNEY_ISLAND_KEYS = ['alphabet','words','numbers','opposites','animals','fruits','colors','shapes','family','body','feelings','school','actions','ocean'];
+function journeyMode(){
+  try{
+    const v = document.createElement('video');
+    if(!v.canPlayType || !v.canPlayType('video/mp4')) return 'anim';
+    const c = navigator.connection || {};
+    if(c.saveData) return 'anim';
+    if(c.effectiveType && c.effectiveType !== '4g') return 'anim';
+    if(navigator.onLine === false) return 'anim';
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return 'anim';
+  }catch(_){ return 'anim'; }
+  return 'video';
+}
+function journeyAnimHtml(){
+  const R='art/scenes/reef/';
+  const fish=(f,top,w,d,dl,cls,bob)=>`<div class="jy-fish ${cls||''}" style="top:${top}%;width:${w}px;--d:${d}s;--dl:${dl}s"><div class="bob" style="--bob:${bob||3.4}s"><img src="${R}${f}.webp" alt="" onerror="this.style.display='none'"></div></div>`;
+  let bubbles='';
+  for(let i=0;i<10;i++){ const sz=6+Math.random()*14; bubbles+=`<span class="jy-bubble" style="left:${Math.random()*95}%;width:${sz}px;height:${sz}px;--t:${(7+Math.random()*7).toFixed(1)}s;--dl:-${(Math.random()*12).toFixed(1)}s;--x:${(Math.random()*30-15).toFixed(0)}px"></span>`; }
+  return `<div class="jy-layer jy-bg"></div><div class="jy-layer jy-rays"></div>`
+    + fish('fish-tang',30,70,22,-6,'far') + fish('fish-butterfly',40,58,26,-14,'far rtl',4)
+    + fish('fish-clownfish',48,110,15,-3) + fish('fish-tang',58,96,18,-11,'rtl',3.8)
+    + fish('fish-turtle',35,150,30,-9,'',5) + fish('fish-butterfly',66,150,12,-1,'rtl',2.8)
+    + bubbles
+    + `<div class="jy-fg" style="left:-12%;width:58%;--sw:7s"><img src="${R}coral-fan.webp" alt="" onerror="this.style.display='none'"></div>`
+    + `<div class="jy-fg" style="right:-16%;width:62%;bottom:-6%;--sw:5.5s"><img src="${R}coral-staghorn.webp" alt="" onerror="this.style.display='none'"></div>`
+    + `<div class="jy-fg" style="left:26%;width:40%;bottom:-9%;--sw:9s"><img src="${R}coral-brain.webp" alt="" onerror="this.style.display='none'"></div>`;
+}
+let _journeyActive = null;
+function playJourneyScene(packKey, idx, onDone){
+  const pack = JOURNEY_PACKS[packKey];
+  if(!pack || _journeyActive){ onDone && onDone(); return; }
+  const next = MAP_WORLDS[idx+1];
+  const clip = pack.clips[(Math.max(0,idx)) % pack.clips.length];
+  let mode = journeyMode();
+  const root = document.createElement('div');
+  root.className = 'jy'; root.setAttribute('role','dialog'); root.setAttribute('aria-label','Journey scene');
+  root.innerHTML = `<div class="jy-stage"></div><div class="jy-vig"></div>
+    ${next?`<div class="jy-top">${pack.caption} ${next.title}<small>⛵</small></div>`:''}
+    <div class="jy-chip" id="jyChip"></div>
+    <button class="jy-skip" type="button" aria-label="Skip">Skip ▶</button>`;
+  document.body.appendChild(root);
+  _journeyActive = root;
+  const stage = root.querySelector('.jy-stage'), chipEl = root.querySelector('#jyChip');
+  let finished = false, timers = [], video = null;
+  const later = (fn,ms)=>{ const t=setTimeout(fn,ms); timers.push(t); return t; };
+  function showChip(en,ar){ chipEl.innerHTML = en+'<small>'+ar+'</small>'; chipEl.classList.add('on'); try{ speak(en, .85); }catch(_){} }
+  function finish(){
+    if(finished) return; finished = true;
+    timers.forEach(clearTimeout);
+    if(video){ try{ video.pause(); video.removeAttribute('src'); video.load(); }catch(_){} }
+    root.classList.remove('on');
+    setTimeout(()=>{ root.remove(); _journeyActive = null; onDone && onDone(); }, 450);
+  }
+  root.querySelector('.jy-skip').addEventListener('click', finish);
+  function startAnim(){
+    if(video){ try{ video.pause(); }catch(_){} video.remove(); video = null; }
+    stage.innerHTML = journeyAnimHtml();
+    pack.animWords.forEach((w,i)=>{
+      later(()=>{ chipEl.classList.remove('on'); later(()=>showChip(w[0],w[1]), 350); }, 300 + i*2300);
+    });
+    later(finish, 8200);
+  }
+  requestAnimationFrame(()=>root.classList.add('on'));
+  if(mode === 'video'){
+    video = document.createElement('video');
+    video.className = 'jy-video'; video.muted = true; video.loop = true; video.playsInline = true; video.setAttribute('playsinline','');
+    video.preload = 'auto'; video.poster = 'art/scenes/video/'+clip[0]+'.jpg';
+    stage.appendChild(video);
+    let started = false;
+    video.addEventListener('playing', ()=>{
+      if(started) return; started = true;
+      later(()=>showChip(clip[1], clip[2]), 700);
+      later(finish, 7000);
+    });
+    video.addEventListener('error', ()=>{ if(!started && !finished) startAnim(); });
+    later(()=>{ if(!started && !finished) startAnim(); }, 3500);   // slow network → use the light version
+    video.src = 'art/scenes/video/'+clip[0]+'.mp4';
+    const pr = video.play(); if(pr && pr.catch) pr.catch(()=>{ if(!started && !finished) startAnim(); });
+  } else {
+    startAnim();
+  }
+}
+function maybePlayJourney(idx){
+  try{
+    const node = MAP_WORLDS[idx];
+    if(!node || JOURNEY_ISLAND_KEYS.indexOf(node.key) < 0) return;
+    if(!STATE.scenesSeen) STATE.scenesSeen = [];
+    if(STATE.scenesSeen.includes(node.key)) return;
+    STATE.scenesSeen.push(node.key); saveState();
+    playJourneyScene('sea', JOURNEY_ISLAND_KEYS.indexOf(node.key));
+  }catch(e){ console.error('journey scene', e); }
+}
 function playIslandCelebration(idx){
   const node = MAP_WORLDS[idx];
   celebratingWorldKey = node.key;
@@ -3482,6 +3623,7 @@ function playIslandCelebration(idx){
   setTimeout(()=>{
     celebratingWorldKey = null;
     renderMap();
+    maybePlayJourney(idx);
   }, 2200);
 }
 function worldTap(i){
