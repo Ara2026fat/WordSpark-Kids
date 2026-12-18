@@ -687,6 +687,21 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 }
 #installCard .ic-yes{background:#0E7A63;color:#fff;box-shadow:0 4px 0 #0A5A4A;}
 #installCard .ic-no{background:#EFEBF6;color:#5A5175;box-shadow:0 4px 0 #DCD4EA;}
+
+/* --- sky journey (seasons) --- */
+.jy-sky{inset:0;}
+.jy-sky.summer{background:linear-gradient(#4FB4F2,#BFE6FF 70%,#FFF3C4);}
+.jy-sky.autumn{background:linear-gradient(#F6B15A,#E5762A 60%,#8A3A1A);}
+.jy-sky.winter{background:linear-gradient(#9FB8D6,#E4EEF8 70%,#fff);}
+.jy-sky.spring{background:linear-gradient(#9FD8F5,#FCD3E4 70%,#D6F0B8);}
+.jy-sun{position:absolute;top:10%;right:12%;width:90px;height:90px;border-radius:50%;background:radial-gradient(#FFF6B0,#FFD54A 60%,rgba(255,213,74,0));animation:jyBob 4s ease-in-out infinite;}
+.jy-p{position:absolute;border-radius:50%;background:rgba(255,255,255,.9);animation:jyFall var(--t,7s) linear infinite;animation-delay:var(--dl,0s);will-change:transform;}
+.jy-sky.summer ~ .jy-p{background:rgba(255,255,255,.85);border-radius:50%;animation-name:jyDriftX;}
+.jy-sky.autumn ~ .jy-p{background:#C8501E;border-radius:0 70% 0 70%;}
+.jy-sky.spring ~ .jy-p{background:#FF9EC4;border-radius:60% 0 60% 0;}
+@keyframes jyFall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x,0),112vh) rotate(300deg)}}
+@keyframes jyDriftX{from{transform:translateX(-40vw)}to{transform:translateX(130vw)}}
+@media (prefers-reduced-motion:reduce){.jy-p,.jy-sun{animation:none}}
 </style>
 </head>
 <body>
@@ -3532,10 +3547,22 @@ const JOURNEY_PACKS = {
     ],
     animWords:[['Fish','سمك'],['Coral','مرجان'],['Turtle','سلحفاة']],
     caption:'Sailing to'
+  },
+  sky:{
+    clips:[
+      ['45272','Clouds','غيوم'],['45276','Sunflower','دوّار الشمس'],['10050','Leaves','أوراق'],['44904','Breeze','نسيم'],
+      ['3352','Snow','ثلج'],['35040','Fog','ضباب'],['48889','Blossom','زهرة'],['4276','Butterfly','فراشة']
+    ],
+    perKey:{season_summer:[0,1], season_autumn:[2,3], season_winter:[4,5], season_spring:[6,7]},
+    caption:'Heading to', icon:'🌤️'
   }
 };
 const JOURNEY_ISLAND_KEYS = ['alphabet','words','numbers','opposites','animals','fruits','colors','shapes','family','body','feelings','school','actions','ocean'];
-function journeyMode(){
+/* Video is OFF until every clip has a commercial-use licence (Pexels/Pixabay/own).
+   Mixkit "Restricted" clips are personal-use only — never ship them. */
+const JOURNEY_VIDEO_ON = {sea:false, sky:false};
+function journeyMode(packKey){
+  if(!JOURNEY_VIDEO_ON[packKey]) return 'anim';
   try{
     const v = document.createElement('video');
     if(!v.canPlayType || !v.canPlayType('video/mp4')) return 'anim';
@@ -3547,7 +3574,18 @@ function journeyMode(){
   }catch(_){ return 'anim'; }
   return 'video';
 }
-function journeyAnimHtml(){
+function skyAnimHtml(key){
+  const kind = (key||'season_summer').replace('season_','');
+  let ps='';
+  const n = kind==='summer' ? 4 : 16;
+  for(let i=0;i<n;i++){
+    const sz = kind==='winter' ? 5+Math.random()*9 : kind==='summer' ? 60+Math.random()*60 : 12+Math.random()*14;
+    ps += `<span class="jy-p" style="left:${(Math.random()*96).toFixed(1)}%;top:${kind==='summer'?(8+Math.random()*50).toFixed(0)+'%':'-8%'};width:${sz.toFixed(0)}px;height:${(kind==='summer'?sz*.5:sz).toFixed(0)}px;--t:${(5+Math.random()*6).toFixed(1)}s;--dl:-${(Math.random()*9).toFixed(1)}s;--x:${(Math.random()*80-40).toFixed(0)}px"></span>`;
+  }
+  return `<div class="jy-layer jy-sky ${kind}"></div>${kind==='summer'?'<div class="jy-sun"></div>':''}${ps}`;
+}
+function journeyAnimHtml(packKey, key){
+  if(packKey==='sky') return skyAnimHtml(key);
   const R='art/scenes/reef/';
   const fish=(f,top,w,d,dl,cls,bob)=>`<div class="jy-fish ${cls||''}" style="top:${top}%;width:${w}px;--d:${d}s;--dl:${dl}s"><div class="bob" style="--bob:${bob||3.4}s"><img src="${R}${f}.webp" alt="" onerror="this.style.display='none'"></div></div>`;
   let bubbles='';
@@ -3566,12 +3604,15 @@ function playJourneyScene(packKey, idx, onDone){
   const pack = JOURNEY_PACKS[packKey];
   if(!pack || _journeyActive){ onDone && onDone(); return; }
   const next = MAP_WORLDS[idx+1];
-  const clip = pack.clips[(Math.max(0,idx)) % pack.clips.length];
-  let mode = journeyMode();
+  const curKey = MAP_WORLDS[idx] && MAP_WORLDS[idx].key;
+  let clip;
+  if(pack.perKey && pack.perKey[curKey]){ const pr = pack.perKey[curKey]; clip = pack.clips[pr[Math.floor(Math.random()*pr.length)]]; }
+  else clip = pack.clips[(Math.max(0,idx)) % pack.clips.length];
+  let mode = journeyMode(packKey);
   const root = document.createElement('div');
   root.className = 'jy'; root.setAttribute('role','dialog'); root.setAttribute('aria-label','Journey scene');
   root.innerHTML = `<div class="jy-stage"></div><div class="jy-vig"></div>
-    ${next?`<div class="jy-top">${pack.caption} ${next.title}<small>⛵</small></div>`:''}
+    ${next?`<div class="jy-top">${pack.caption} ${next.title}<small>${pack.icon||'⛵'}</small></div>`:''}
     <div class="jy-chip" id="jyChip"></div>
     <button class="jy-skip" type="button" aria-label="Skip">Skip ▶</button>`;
   document.body.appendChild(root);
@@ -3590,8 +3631,9 @@ function playJourneyScene(packKey, idx, onDone){
   root.querySelector('.jy-skip').addEventListener('click', finish);
   function startAnim(){
     if(video){ try{ video.pause(); }catch(_){} video.remove(); video = null; }
-    stage.innerHTML = journeyAnimHtml();
-    pack.animWords.forEach((w,i)=>{
+    stage.innerHTML = journeyAnimHtml(packKey, curKey);
+    const words = pack.perKey && pack.perKey[curKey] ? pack.perKey[curKey].map(i=>[pack.clips[i][1],pack.clips[i][2]]) : pack.animWords;
+    words.forEach((w,i)=>{
       later(()=>{ chipEl.classList.remove('on'); later(()=>showChip(w[0],w[1]), 350); }, 300 + i*2300);
     });
     later(finish, 8200);
@@ -3664,11 +3706,13 @@ function updateDevBar(){
   }
   bar.style.display = 'flex';
 }
+const DEV_ORDER = ()=>JOURNEY_ISLAND_KEYS.concat(['season_summer','season_autumn','season_winter','season_spring']);
 function devFinishIsland(){
-  const key = JOURNEY_ISLAND_KEYS.find(k=>{ const n = MAP_WORLDS.find(w=>w.key===k); return n && !worldProgress(n).passed; });
-  if(!key){ showToast('All islands finished — tap Reset'); return; }
+  const key = DEV_ORDER().find(k=>{ const n = MAP_WORLDS.find(w=>w.key===k); return n && !worldProgress(n).passed; });
+  if(!key){ showToast('All finished — tap Reset'); return; }
   const n = MAP_WORLDS.find(w=>w.key===key);
-  if(n.kind==='alphabet') awardBadge('world_alphabet','Alphabet Island Master');
+  if(n.kind==='season'){ STATE.sentenceProgress[n.level] = SENTENCE_LEVELS[n.level].map((_,i)=>i); }
+  else if(n.kind==='alphabet') awardBadge('world_alphabet','Alphabet Island Master');
   else if(n.kind==='words') awardBadge('world_words','Word Island Master');
   else if(!STATE.catQuizPassed.includes(n.catKey)) STATE.catQuizPassed.push(n.catKey);
   STATE.scenesSeen = (STATE.scenesSeen||[]).filter(k=>k!==key);
@@ -3677,21 +3721,24 @@ function devFinishIsland(){
   goHome();
 }
 function devResetIslands(){
-  if(!confirm('Developer: reset the 14 islands (passed flags) and replay scenes?')) return;
+  if(!confirm('Developer: reset islands + seasons and replay scenes?')) return;
   const catKeys = JOURNEY_ISLAND_KEYS.map(k=>{ const n = MAP_WORLDS.find(w=>w.key===k); return n && n.catKey; }).filter(Boolean);
   STATE.badges = STATE.badges.filter(b=>b.id!=='world_alphabet' && b.id!=='world_words');
   STATE.catQuizPassed = STATE.catQuizPassed.filter(k=>catKeys.indexOf(k)<0);
   STATE.scenesSeen = [];
-  saveState(); renderMap(); showToast('Islands reset');
+  STATE.sentenceProgress = {};
+  saveState(); renderMap(); showToast('Islands + seasons reset');
 }
 function maybePlayJourney(idx){
   try{
     const node = MAP_WORLDS[idx];
-    if(!node || JOURNEY_ISLAND_KEYS.indexOf(node.key) < 0) return;
+    const isSea = node && JOURNEY_ISLAND_KEYS.indexOf(node.key) >= 0;
+    const isSky = node && JOURNEY_PACKS.sky.perKey[node.key];
+    if(!isSea && !isSky) return;
     if(!STATE.scenesSeen) STATE.scenesSeen = [];
     if(STATE.scenesSeen.includes(node.key)) return;
     STATE.scenesSeen.push(node.key); saveState();
-    playJourneyScene('sea', JOURNEY_ISLAND_KEYS.indexOf(node.key));
+    playJourneyScene(isSky ? 'sky' : 'sea', idx);
   }catch(e){ console.error('journey scene', e); }
 }
 function playIslandCelebration(idx){
@@ -5707,6 +5754,8 @@ function nextSentenceProto(){
     } else {
       celebrate('Level Complete!','On to Level '+(sbState.level+1)+'!',[[ICONS.star,'+5'],[ICONS.coin,'+15']]);
     }
+    const sk = (MAP_WORLDS.find(w=>w.kind==='season' && w.level===sbState.level)||{}).key;
+    if(sk && !(STATE.scenesSeen||[]).includes(sk)) pendingIslandCelebration = sk;
     renderMap();
     goHome();
   }
