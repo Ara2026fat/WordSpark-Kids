@@ -310,7 +310,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 #islandQuickNav::-webkit-scrollbar{display:none;}
 .qn-btn{
   flex-shrink:0;font-family:'Baloo 2';font-weight:700;font-size:11.5px;color:var(--ink-soft);
-  background:#F7F1FF;border:none;border-radius:14px;padding:8px 12px;
+  background:#F7F1FF;border:none;border-radius:14px;padding:11px 13px;min-height:40px;
   transition:transform .15s cubic-bezier(.34,1.56,.64,1), background .15s ease, color .15s ease;
 }
 .qn-btn:active{transform:scale(.93);}
@@ -737,6 +737,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 .jy-space{inset:0;background:radial-gradient(ellipse at 30% 25%,#3A2478 0%,#1B1252 45%,#090626 100%)}
 .jy-orb{position:absolute;left:50%;top:44%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3,#7CC6FF 35%,#3B63C9 70%,#142A6E);box-shadow:0 0 60px 10px rgba(124,198,255,.45);animation:jyBob 5s ease-in-out infinite}
 .jy-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:spTwinkle var(--t,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+.map-row.offscreen *{animation-play-state:paused!important}
+
 /* ===== Planets: gentle continuous orbit ===== */
 .world.island-art.planet-art .island-img{animation:planetOrbit var(--po,9s) linear infinite;animation-delay:var(--pd,0s);will-change:transform}
 @keyframes planetOrbit{from{transform:rotate(0deg) translateX(5px) rotate(0deg)}to{transform:rotate(360deg) translateX(5px) rotate(-360deg)}}
@@ -3526,6 +3528,15 @@ function insertAmbientDecorations(){
     }
   });
 }
+let _rowIO = null;
+function watchRowsVisibility(){
+  try{
+    if(_rowIO) _rowIO.disconnect();
+    if(!('IntersectionObserver' in window)) return;
+    _rowIO = new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('offscreen', !e.isIntersecting)), {rootMargin:'120px 0px'});
+    document.querySelectorAll('#mapNodes .map-row').forEach(r=>_rowIO.observe(r));
+  }catch(_){}
+}
 function renderMap(){
   renderIslandQuickNav();
   const wrap = document.getElementById('mapNodes');
@@ -3547,7 +3558,7 @@ function renderMap(){
       return `<div class="map-row center map-row-enter" style="animation-delay:${(i*0.06).toFixed(2)}s">
         <div class="world-wrap" id="world-${n.key}">
           ${mascot}
-          <button class="portal-gate ${unlocked?'':'locked'}" data-idx="${i}" onclick="worldTap(${i})">
+          <button class="portal-gate ${unlocked?'':'locked'}" data-idx="${i}" aria-label="${n.title}${unlocked?'':' (locked)'}" onclick="worldTap(${i})">
             <svg class="portal-art" viewBox="0 0 200 100">
               <defs><radialGradient id="portalGlow${i}" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#FFE9B0" stop-opacity=".9"/><stop offset="100%" stop-color="#8A7DD1" stop-opacity="0"/></radialGradient></defs>
               <path d="M20,90 Q20,20 100,20 Q180,20 180,90" fill="none" stroke="#FFD166" stroke-width="6" stroke-linecap="round"/>
@@ -3570,7 +3581,7 @@ function renderMap(){
       return `<div class="map-row ${aligns[i%aligns.length]} map-row-enter" style="animation-delay:${(i*0.06).toFixed(2)}s">
         <div class="world-wrap" id="world-${n.key}">
           ${mascot}
-          <button class="world ${seasonArt?'island-art':''} ${unlocked?'':'locked'}" data-idx="${i}" onclick="worldTap(${i})">
+          <button class="world ${seasonArt?'island-art':''} ${unlocked?'':'locked'}" data-idx="${i}" aria-label="${n.title}${unlocked?'':' (locked)'}" onclick="worldTap(${i})">
             ${seasonArt || `<svg class="world-scene" viewBox="0 0 100 100">${seasonSvg}</svg>`}
             ${unlocked?check:`<div class="lock-badge">${ICONS.lock}</div>`}
           </button>
@@ -3587,7 +3598,7 @@ function renderMap(){
         <div class="world-wrap" id="world-${n.key}">
           ${mascot}
           <span class="planet-star s1"></span><span class="planet-star s2"></span><span class="planet-star s3"></span>
-          <button class="world planet-node ${planetArt?'island-art planet-art':''} ${unlocked?'':'locked'}" style="--po:${(8+(i%4)*1.5).toFixed(1)}s;--pd:-${(i*1.7).toFixed(1)}s" data-idx="${i}" onclick="worldTap(${i})">
+          <button class="world planet-node ${planetArt?'island-art planet-art':''} ${unlocked?'':'locked'}" style="--po:${(8+(i%4)*1.5).toFixed(1)}s;--pd:-${(i*1.7).toFixed(1)}s" data-idx="${i}" aria-label="${n.title}${unlocked?'':' (locked)'}" onclick="worldTap(${i})">
             ${planetArt || `<svg class="world-scene" viewBox="0 0 100 100">${planetSvg}</svg>`}
             ${unlocked?check:`<div class="lock-badge">${ICONS.lock}</div>`}
           </button>
@@ -3600,7 +3611,7 @@ function renderMap(){
     return `<div class="map-row ${aligns[i%aligns.length]} map-row-enter" style="animation-delay:${(i*0.06).toFixed(2)}s">
       <div class="world-wrap" id="world-${n.key}">
         ${mascot}
-        <button class="world ${artHtml?'island-art':''} ${unlocked?'':'locked'} ${isCelebrating?'celebrating':''}" ${style} data-idx="${i}" onclick="worldTap(${i})">
+        <button class="world ${artHtml?'island-art':''} ${unlocked?'':'locked'} ${isCelebrating?'celebrating':''}" ${style} data-idx="${i}" aria-label="${n.title}${unlocked?'':' (locked)'}" onclick="worldTap(${i})">
           ${sceneHtml}
           ${unlocked?check:`<div class="lock-badge">${ICONS.lock}</div>`}
         </button>
@@ -3610,7 +3621,7 @@ function renderMap(){
   }).join('');
   insertSectionBanners();
   insertAmbientDecorations();
-  ensureSeaBg(); updateSeaBg(); updateDevBar();
+  ensureSeaBg(); updateSeaBg(); updateDevBar(); watchRowsVisibility();
   if(pendingIslandCelebration){
     const mapEl = document.getElementById('screenMap');
     const isMapVisible = mapEl && !mapEl.classList.contains('hidden');
