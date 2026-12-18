@@ -401,6 +401,22 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 @keyframes jyDive{from{transform:scale(1.02) translate3d(0,-2.5%,0)}to{transform:scale(1.14) translate3d(-1.5%,2.5%,0)}}
 .jy-rays{inset:0;mix-blend-mode:screen;opacity:.55;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 38px,rgba(190,240,255,.22) 56px,rgba(255,255,255,0) 90px);-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent 78%);mask-image:linear-gradient(#000 0,#000 45%,transparent 78%);animation:jyRays 9s ease-in-out infinite alternate}
 @keyframes jyRays{from{transform:translateX(-4%) skewX(-2deg);opacity:.35}to{transform:translateX(4%) skewX(2deg);opacity:.65}}
+/* ===== Sea backdrop behind the Islands section (fixed layer, fades in/out with scroll) ===== */
+.sea-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;overflow:hidden;
+  background:linear-gradient(180deg,#38b6d1 0%,#1f93bd 36%,#1573a6 70%,#0f5a8f 100%)}
+.sea-bg.idle .wv{animation-play-state:paused}
+.sea-bg .wv{position:absolute;left:0;width:calc(100% + 520px);will-change:transform;background-repeat:repeat}
+.sea-bg .wv1{top:0;height:100%;opacity:.16;animation:seaDrift1 30s linear infinite}
+.sea-bg .wv2{top:46px;height:100%;opacity:.10;animation:seaDrift2 42s linear infinite reverse}
+.sea-bg .sea-glow{position:absolute;inset:0;background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(255,255,255,.28),transparent 70%)}
+@keyframes seaDrift1{to{transform:translate3d(-520px,0,0)}}
+@keyframes seaDrift2{to{transform:translate3d(-390px,0,0)}}
+.ambient-deco.art{opacity:.9;font-size:0}
+.ambient-deco.art img{width:38px;height:auto;filter:drop-shadow(0 4px 5px rgba(0,30,60,.3))}
+/* dev-only quick actions */
+.dev-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:7000;display:none;gap:8px}
+.dev-bar button{min-height:46px;padding:0 16px;white-space:nowrap;border-radius:23px;font:800 14px 'Baloo 2',system-ui;color:#fff;background:rgba(20,16,50,.88);box-shadow:0 6px 16px rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.35)}
+.dev-bar button:active{transform:scale(.96)}
 .jy-fish{position:absolute;left:0;will-change:transform;animation:jySwimR var(--d) linear infinite;animation-delay:var(--dl,0s)}
 .jy-fish.rtl{animation-name:jySwimL}
 .jy-fish .bob{animation:jyBob var(--bob,3.2s) ease-in-out infinite}
@@ -2354,6 +2370,7 @@ function showScreen(id){
   void el.offsetWidth;
   el.classList.add('screen-fade');
   window.scrollTo({top:0,behavior:'smooth'});
+  if(typeof updateSeaBg==='function'){ updateSeaBg(); updateDevBar(); }
 }
 function goHome(){ showScreen('screenMap'); renderMap(); }
 function closeOverlay(id){ document.getElementById(id).classList.remove('show'); window.speechSynthesis && window.speechSynthesis.cancel(); }
@@ -3372,7 +3389,7 @@ function insertSectionBanners(){
 /* زخارف جانبية محيطية — بحر حول الجزر، طقس حول الفصول، فضاء حول الكواكب.
    تُلحَق بجانب كل صف فارغ (عكس جهة الدائرة) فلا تتداخل معها إطلاقاً. */
 const SECTION_AMBIENT_RANGES = [
-  {name:'islands', startKey:'alphabet', endKey:'ocean', emojis:['🌊','🐚','🐬','🦀','🐠']},
+  {name:'islands', startKey:'alphabet', endKey:'ocean', emojis:['🌊','🐚','🐬','🦀','🐠'], arts:['whale','dolphin','fish','crab','turtle','jellyfish','starfish','octopus','fish2']},
   {name:'seasons', startKey:'season_summer', endKey:'season_spring', emojis:['☀️','🌧️','❄️','🍂']},
   {name:'planets', startKey:'mercury', endKey:'pluto', emojis:['⭐','☄️','✨','🛰️']},
 ];
@@ -3397,7 +3414,10 @@ function insertAmbientDecorations(){
       const deco = document.createElement('span');
       deco.className = 'ambient-deco '+(idx%2===0?'tilt-a':'tilt-b');
       deco.style.cssText = `${side}:2px;animation-delay:-${(idx*0.6)%3.4}s;`;
-      deco.textContent = emoji;
+      if(range.arts){
+        deco.classList.add('art');
+        deco.innerHTML = `<img src="art/app/${range.arts[idx % range.arts.length]}.webp" alt="" draggable="false" onerror="this.parentNode.textContent='${emoji}'">`;
+      } else { deco.textContent = emoji; }
       row.style.position = 'relative';
       row.appendChild(deco);
     }
@@ -3487,6 +3507,7 @@ function renderMap(){
   }).join('');
   insertSectionBanners();
   insertAmbientDecorations();
+  ensureSeaBg(); updateSeaBg(); updateDevBar();
   if(pendingIslandCelebration){
     const mapEl = document.getElementById('screenMap');
     const isMapVisible = mapEl && !mapEl.classList.contains('hidden');
@@ -3594,6 +3615,74 @@ function playJourneyScene(packKey, idx, onDone){
   } else {
     startAnim();
   }
+}
+/* ---------- Sea backdrop (Islands section) ---------- */
+function ensureSeaBg(){
+  let el = document.getElementById('seaBg');
+  if(el) return el;
+  el = document.createElement('div'); el.id = 'seaBg'; el.className = 'sea-bg idle';
+  el.innerHTML = '<div class="wv wv1"></div><div class="wv wv2"></div><div class="sea-glow"></div>';
+  const tile = (w,h,paths,sw)=>'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><g fill="none" stroke="#fff" stroke-width="${sw}" stroke-linecap="round">${paths}</g></svg>`)+'")';
+  const w1 = '<path d="M0 40 Q65 12 130 40 T260 40 T390 40 T520 40"/><path d="M0 100 Q65 80 130 100 T260 100 T390 100 T520 100" opacity=".6"/>';
+  const w2 = '<path d="M0 30 Q48 10 97.5 30 T195 30 T292.5 30 T390 30"/><path d="M0 78 Q48 62 97.5 78 T195 78 T292.5 78 T390 78" opacity=".6"/>';
+  const a = el.querySelector('.wv1'), b = el.querySelector('.wv2');
+  a.style.backgroundImage = tile(520,130,w1,3); a.style.backgroundSize = '520px 130px';
+  b.style.backgroundImage = tile(390,100,w2,2.4); b.style.backgroundSize = '390px 100px';
+  document.body.appendChild(el);
+  return el;
+}
+let _seaTick = 0;
+function updateSeaBg(){
+  const el = document.getElementById('seaBg'); if(!el) return;
+  const mapEl = document.getElementById('screenMap');
+  const onMap = mapEl && !mapEl.classList.contains('hidden');
+  const first = document.querySelector('.section-banner.sb-islands:not(.section-banner-end)');
+  const last = document.querySelector('.section-banner.section-banner-end.sb-islands');
+  let o = 0;
+  if(onMap && first && last){
+    const vh = window.innerHeight, top = first.getBoundingClientRect().top, bot = last.getBoundingClientRect().bottom;
+    const cl = v=>Math.max(0,Math.min(1,v));
+    o = cl((vh*0.75 - top)/(vh*0.5)) * cl((bot - vh*0.25)/(vh*0.5));
+  }
+  el.style.opacity = o.toFixed(3);
+  el.classList.toggle('idle', o < 0.02);
+  const stars = document.getElementById('bgStars'); if(stars) stars.style.opacity = (1 - 0.9*o).toFixed(3);
+}
+function _seaSchedule(){ if(_seaTick) return; _seaTick = requestAnimationFrame(()=>{ _seaTick = 0; updateSeaBg(); }); }
+window.addEventListener('scroll', _seaSchedule, {passive:true});
+window.addEventListener('resize', _seaSchedule);
+/* ---------- Dev-only: finish the next island / reset ---------- */
+function updateDevBar(){
+  let bar = document.getElementById('devBar');
+  const mapEl = document.getElementById('screenMap');
+  const show = DEV_MODE && mapEl && !mapEl.classList.contains('hidden');
+  if(!show){ if(bar) bar.style.display = 'none'; return; }
+  if(!bar){
+    bar = document.createElement('div'); bar.id = 'devBar'; bar.className = 'dev-bar';
+    bar.innerHTML = '<button type="button" onclick="devFinishIsland()">⏭ Finish island</button><button type="button" onclick="devResetIslands()">↺ Reset</button>';
+    document.body.appendChild(bar);
+  }
+  bar.style.display = 'flex';
+}
+function devFinishIsland(){
+  const key = JOURNEY_ISLAND_KEYS.find(k=>{ const n = MAP_WORLDS.find(w=>w.key===k); return n && !worldProgress(n).passed; });
+  if(!key){ showToast('All islands finished — tap Reset'); return; }
+  const n = MAP_WORLDS.find(w=>w.key===key);
+  if(n.kind==='alphabet') awardBadge('world_alphabet','Alphabet Island Master');
+  else if(n.kind==='words') awardBadge('world_words','Word Island Master');
+  else if(!STATE.catQuizPassed.includes(n.catKey)) STATE.catQuizPassed.push(n.catKey);
+  STATE.scenesSeen = (STATE.scenesSeen||[]).filter(k=>k!==key);
+  saveState();
+  pendingIslandCelebration = key;
+  goHome();
+}
+function devResetIslands(){
+  if(!confirm('Developer: reset the 14 islands (passed flags) and replay scenes?')) return;
+  const catKeys = JOURNEY_ISLAND_KEYS.map(k=>{ const n = MAP_WORLDS.find(w=>w.key===k); return n && n.catKey; }).filter(Boolean);
+  STATE.badges = STATE.badges.filter(b=>b.id!=='world_alphabet' && b.id!=='world_words');
+  STATE.catQuizPassed = STATE.catQuizPassed.filter(k=>catKeys.indexOf(k)<0);
+  STATE.scenesSeen = [];
+  saveState(); renderMap(); showToast('Islands reset');
 }
 function maybePlayJourney(idx){
   try{

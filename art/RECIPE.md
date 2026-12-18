@@ -188,3 +188,7 @@ Reference = crop of the splash screen. All three trials drifted from the real si
 - Mode by connection (`journeyMode`): real video (8 Mixkit clips, free licence, cropped 9:16 540x960, CRF 30, no audio, 0.3-1.7 MB each, 8.1 MB total, `art/scenes/video/`) on a good connection; otherwise layered animation (generated reef background + fish + coral cutouts, 0.74 MB, `art/scenes/reef/`). Video that is not playing after 3.5 s falls back to the animation. Skip button always visible. Videos are NOT cached by the service worker (Range requests); SW ws-v5.
 - Source clips (Mixkit, assets.mixkit.co/videos/<id>/<id>-720.mp4): 44868 47402 44978 8542 27693 4133 35659 45404. Layered scene cost 6 credits.
 - Demos: `demo/reef.html` (layers) and `demo/reef-video.html` (clip picker).
+
+## Round 11 — Sea backdrop + dev buttons
+- `#seaBg` (fixed, z-index -1): turquoise gradient + two drifting SVG wave tiles (CSS transform only, paused when invisible). Opacity follows scroll between the Islands banner and the End-of-Islands banner (`updateSeaBg`), stars fade while it shows. Island ambient decorations now use the 3D sea animals from art/app (whale, dolphin, fish, crab, turtle, jellyfish, starfish, octopus).
+- Dev-only bar on the map (only when DEV_MODE): "Finish island" passes the next unfinished island and plays celebration + journey scene; "Reset" clears island passed flags and replays scenes. SW ws-v6.
