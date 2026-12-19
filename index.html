@@ -1791,7 +1791,7 @@ const MAP_WORLDS = [
   {key:'animals',   kind:'category', catKey:'animals', title:'Animal Forest',   icon:ICONS.paw,      colors:['#FFB562','#F2913A']},
   {key:'fruits',    kind:'category', catKey:'fruits',  title:'Fruit Garden',    icon:ICONS.fruit,    colors:['#FF8FA3','#F0628C']},
   {key:'colors',    kind:'category', catKey:'colors',  title:'Color Village',   icon:ICONS.palette,  colors:['#A16AE8','#8347D6']},
-  {key:'shapes',    kind:'category', catKey:'shapes',  title:'Shape Temple',    icon:ICONS.gem,      colors:['#3FCB7E','#22A85E']},
+  {key:'shapes',    kind:'category', catKey:'shapes',  title:'Shape Castle',    icon:ICONS.gem,      colors:['#3FCB7E','#22A85E']},
   {key:'family',    kind:'category', catKey:'family',  title:'Family Town',     icon:ICONS.home,     colors:['#FFC93C','#F2A900']},
   {key:'body',      kind:'category', catKey:'body',    title:'Body Kingdom',    icon:ICONS.person,   colors:['#FF6F61','#E5493B']},
   {key:'feelings',  kind:'category', catKey:'feelings',title:'Feeling Meadow',  icon:ICONS.heart,    colors:['#FFA6E0','#D9469E']},
@@ -2468,7 +2468,13 @@ function showScreen(id){
   if(typeof updateSeaBg==='function'){ updateSeaBg(); updateDevBar(); }
 }
 function goHome(){ showScreen('screenMap'); renderMap(); }
-function closeOverlay(id){ document.getElementById(id).classList.remove('show'); window.speechSynthesis && window.speechSynthesis.cancel(); }
+function closeOverlay(id){
+  document.getElementById(id).classList.remove('show'); window.speechSynthesis && window.speechSynthesis.cancel();
+  if(id==='quizOverlay'){ // leaving a quiz early must not leak the Make-Juice glass / audio handler into the next game
+    const g=document.getElementById('juiceGlass'); if(g) g.classList.add('hidden');
+    const ab=document.getElementById('quizAudioBtn'); if(ab && typeof repeatQuizAudio==='function') ab.onclick=repeatQuizAudio;
+  }
+}
 function openOverlay(id){ document.getElementById(id).classList.add('show'); }
 function showToast(msg){
   const t = document.getElementById('toast');
@@ -4365,7 +4371,7 @@ function answerColorMix(choice, ev){
 }
 
 /* ============================================================
-   SHAPE TEMPLE SIGNATURE ACTIVITY — Shape Puzzle. Combines shape
+   SHAPE CASTLE SIGNATURE ACTIVITY — Shape Puzzle. Combines shape
    recognition with counting: a real cross-curricular skill, using
    a scattered field of shapes the child must scan and count.
    ============================================================ */
