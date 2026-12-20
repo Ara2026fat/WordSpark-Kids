@@ -456,6 +456,11 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 .world .lock-badge svg{width:14px;height:14px;}
 .world .trophy-badge{position:absolute;top:-5px;right:-3px;width:29px;height:29px;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));}
 .world-label{font-family:'Baloo 2';font-weight:600;font-size:11.5px;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.35);max-width:112px;}
+.world-wrap.is-next::before{content:'';position:absolute;left:50%;top:38%;width:150px;height:110px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,120,.55),rgba(255,226,120,0));animation:nextGlow 1.8s ease-in-out infinite;pointer-events:none;z-index:0;}
+.next-arrow{position:absolute;left:50%;top:-34px;transform:translateX(-50%);z-index:4;font-size:28px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:nextBounce .9s ease-in-out infinite;pointer-events:none;}
+@keyframes nextBounce{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,8px);}}
+@keyframes nextGlow{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.95);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.1);}}
+@media (prefers-reduced-motion:reduce){.next-arrow,.world-wrap.is-next::before{animation:none!important}}
 .mascot-marker{position:absolute;width:44px;height:44px;z-index:3;top:-12px;left:50%;transform:translateX(-50%);}
 .map-row-enter{animation:mapRowEnter .55s cubic-bezier(.25,1.4,.4,1) both;}
 @keyframes mapRowEnter{from{opacity:0;transform:translateY(14px) scale(.92);}to{opacity:1;transform:translateY(0) scale(1);}}
@@ -2467,7 +2472,13 @@ function showScreen(id){
   window.scrollTo({top:0,behavior:'smooth'});
   if(typeof updateSeaBg==='function'){ updateSeaBg(); updateDevBar(); }
 }
-function goHome(){ showScreen('screenMap'); renderMap(); }
+function scrollToNextWorld(){
+  const el=document.querySelector('#mapNodes .world-wrap.is-next'); if(!el) return;
+  const r=el.getBoundingClientRect();
+  if(r.top>120 && r.bottom<window.innerHeight-120) return;
+  window.scrollTo({top:Math.max(0,window.scrollY+r.top-window.innerHeight/2+r.height/2),behavior:'smooth'});
+}
+function goHome(){ showScreen('screenMap'); renderMap(); setTimeout(scrollToNextWorld,500); }
 function closeOverlay(id){
   document.getElementById(id).classList.remove('show'); window.speechSynthesis && window.speechSynthesis.cancel();
   if(id==='quizOverlay'){ // leaving a quiz early must not leak the Make-Juice glass / audio handler into the next game
@@ -3615,7 +3626,8 @@ function renderMap(){
     const artHtml = islandArtHtml(n.key, 'island-img');
     const sceneHtml = artHtml || worldSceneSVG(n.key, scenePct, !unlocked);
     return `<div class="map-row ${aligns[i%aligns.length]} map-row-enter" style="animation-delay:${(i*0.06).toFixed(2)}s">
-      <div class="world-wrap" id="world-${n.key}">
+      <div class="world-wrap${mascot?' is-next':''}" id="world-${n.key}">
+        ${mascot?'<div class="next-arrow" aria-hidden="true">⬇️</div>':''}
         ${mascot}
         <button class="world ${artHtml?'island-art':''} ${unlocked?'':'locked'} ${isCelebrating?'celebrating':''}" ${style} data-idx="${i}" aria-label="${n.title}${unlocked?'':' (locked)'}" onclick="worldTap(${i})">
           ${sceneHtml}
