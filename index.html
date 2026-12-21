@@ -486,6 +486,24 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 .verdict-row .vn{flex:1;}
 .verdict-row .vp{color:var(--ink-soft);font-weight:600;}
 @media (prefers-reduced-motion:reduce){.spk-mic.rec{animation:none}}
+.studio-entry{display:flex;align-items:center;gap:14px;width:calc(100% - 40px);max-width:420px;margin:14px auto 6px;padding:14px 18px;border-radius:22px;background:linear-gradient(135deg,#5a4fc4,#2c2a7a);color:#fff;text-align:left;box-shadow:0 5px 0 #1b1850,0 10px 22px rgba(0,0,0,.25);position:relative;z-index:3;}
+.studio-entry:active{transform:translateY(3px);box-shadow:0 2px 0 #1b1850;}
+.studio-entry .se-ico{font-size:34px;}
+.studio-entry .se-txt{display:flex;flex-direction:column;}
+.studio-entry b{font-family:'Baloo 2';font-size:20px;line-height:1.1;}
+.studio-entry small{font-weight:600;opacity:.85;font-size:12.5px;}
+#studioOverlay{position:fixed;inset:0;z-index:150;background:#0e0b2a;display:none;}
+#studioOverlay.show{display:block;}
+#studioCanvas{position:absolute;inset:0;}
+.st-back{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);font-size:20px;font-weight:800;color:#2c2a7a;box-shadow:0 3px 0 rgba(0,0,0,.2);z-index:2;}
+.st-rooms{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;display:flex;gap:8px;z-index:2;}
+.st-rooms button{min-width:46px;height:46px;padding:0 12px;border-radius:23px;background:rgba(255,255,255,.92);font-family:'Baloo 2';font-weight:700;font-size:14px;color:#2c2a7a;box-shadow:0 3px 0 rgba(0,0,0,.2);}
+.st-rooms button.on{background:#45e6d8;}
+.st-rooms button.lock{opacity:.55;}
+.st-hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:rgba(20,16,60,.78);color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;z-index:2;white-space:nowrap;pointer-events:none;transition:opacity .4s;}
+.st-arrow{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.85);font-size:30px;font-weight:800;color:#2c2a7a;box-shadow:0 3px 0 rgba(0,0,0,.2);z-index:2;}
+.st-arrow.l{left:8px;} .st-arrow.r{right:8px;}
+.st-count{position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);color:#fff;font-weight:800;font-size:13px;background:rgba(20,16,60,.6);padding:4px 12px;border-radius:999px;z-index:2;}
 .mascot-marker{position:absolute;width:44px;height:44px;z-index:3;top:-12px;left:50%;transform:translateX(-50%);}
 .map-row-enter{animation:mapRowEnter .55s cubic-bezier(.25,1.4,.4,1) both;}
 @keyframes mapRowEnter{from{opacity:0;transform:translateY(14px) scale(.92);}to{opacity:1;transform:translateY(0) scale(1);}}
@@ -918,6 +936,10 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
         <h1 id="welcomeMsg" class="display">Hi, Explorer!</h1>
         <p>Spark is waiting — pick a world to explore</p>
       </div>
+      <button class="studio-entry" id="studioEntry" onclick="openStudio()">
+        <span class="se-ico">🎙️</span>
+        <span class="se-txt"><b>Spark Studio</b><small>Hear it · Say it · Light the crystals</small></span>
+      </button>
       <div class="path-wrap">
         <div class="map-nodes" id="mapNodes"></div>
       </div>
@@ -1184,6 +1206,16 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
       <div class="legal-card"><p id="termsBodyText" data-i18n="termsBody" style="white-space:pre-line;"></p></div>
     </div>
   </main>
+</div>
+
+<div id="studioOverlay" aria-hidden="true">
+  <div id="studioCanvas"></div>
+  <button class="st-back" onclick="closeStudio()" aria-label="Back">✕</button>
+  <div class="st-rooms" id="stRooms"></div>
+  <div class="st-hint" id="stHint">Drag to look around · Tap the 🎤</div>
+  <button class="st-arrow l" onclick="studioMove(-1)" aria-label="Previous spot">‹</button>
+  <button class="st-arrow r" onclick="studioMove(1)" aria-label="Next spot">›</button>
+  <div class="st-count" id="stCount"></div>
 </div>
 
 <div class="overlay" id="speakLabOverlay">
@@ -2284,7 +2316,9 @@ async function spkToggleRec(){
     spk.url = URL.createObjectURL(blob);
     document.getElementById('spkPlayBack').style.display = '';
     lab.textContent = 'Great try! Now listen to yourself 🎧';
-    STATE.speakTries = (STATE.speakTries||0)+1; saveState();
+    STATE.speakTries = (STATE.speakTries||0)+1;
+    if(spk.mode==='letters'){ STATE.speakDone = STATE.speakDone||{}; STATE.speakDone[spkItem().letter]=1; }
+    saveState();
     playChime();
     setTimeout(spkPlayMine, 500);
   };
@@ -2297,7 +2331,72 @@ function spkPlayMine(){
   if(!spk.url) return;
   const a = new Audio(spk.url); a.volume = 1; a.play().catch(()=>{});
 }
-function closeSpeakLab(){ spkResetRec(); window.speechSynthesis && window.speechSynthesis.cancel(); closeOverlay('speakLabOverlay'); }
+function closeSpeakLab(){ spkResetRec(); window.speechSynthesis && window.speechSynthesis.cancel(); closeOverlay('speakLabOverlay');
+  if(studio && studio.inst){ studio.inst.setLit(studioPracticed()); renderStudioRooms(); } }
+
+
+/* ============================================================
+   SPARK STUDIO — غرف ثلاثية الأبعاد (٣٦٠°) يتحرك فيها الطفل،
+   وبلّورات تضيء كلما تدرّب على حرف. المحرّك يُحمَّل عند الدخول فقط.
+   ============================================================ */
+const STUDIO_ROOMS = [
+  {id:'voice', ico:'🎙️', need:0},
+  {id:'moon',  ico:'🌙', need:13},
+  {id:'ocean', ico:'🌊', need:26}
+];
+let studio = {inst:null, room:'voice', loading:false};
+function studioPracticed(){ return ALPHABET.map(l=>!!(STATE.speakDone && STATE.speakDone[l.letter])); }
+function studioLitCount(){ return studioPracticed().filter(Boolean).length; }
+function loadStudioEngine(){
+  if(window.WSStudio) return Promise.resolve();
+  return new Promise((ok,fail)=>{ const sc=document.createElement('script'); sc.src='studio/studio3d.js?v=2'; sc.onload=ok; sc.onerror=()=>fail(new Error('load')); document.head.appendChild(sc); });
+}
+function renderStudioRooms(){
+  const n = studioLitCount(); const box = document.getElementById('stRooms'); box.innerHTML='';
+  STUDIO_ROOMS.forEach(r=>{
+    const b=document.createElement('button'); const locked = n < r.need;
+    b.textContent = locked ? '🔒 '+r.need : r.ico; b.className=(r.id===studio.room?'on ':'')+(locked?'lock':'');
+    b.setAttribute('aria-label', r.id);
+    b.onclick=()=>{ if(locked){ showToast('Practise '+r.need+' letters to open this room ✨'); return; } buildStudioRoom(r.id); };
+    box.appendChild(b);
+  });
+}
+function buildStudioRoom(id){
+  if(studio.inst){ studio.inst.destroy(); studio.inst=null; }
+  studio.room = id;
+  const hint = document.getElementById('stHint'); hint.style.opacity='1';
+  studio.inst = WSStudio.create(document.getElementById('studioCanvas'), {
+    room:id, maxDpr:1.75,
+    onTap: studioTap,
+    onSpot: (name)=>{ const i=studio.inst ? studio.inst.spots.findIndex(s=>s.name===name) : 0; document.getElementById('stCount').textContent=(i+1)+' / '+(studio.inst?studio.inst.spots.length:4); }
+  });
+  studio.inst.setLit(studioPracticed());
+  renderStudioRooms();
+  setTimeout(()=>{ hint.style.opacity='0'; }, 6000);
+}
+async function openStudio(){
+  if(studio.loading) return; studio.loading=true;
+  try{ await loadStudioEngine(); }
+  catch(e){ studio.loading=false; showToast('Could not open the studio — check your connection'); return; }
+  studio.loading=false;
+  const sc=document.getElementById('studioOverlay'); sc.classList.add('show'); sc.setAttribute('aria-hidden','false');
+  try{ buildStudioRoom(studio.room); }
+  catch(e){ sc.classList.remove('show'); showToast('Your device cannot show the 3D studio'); }
+}
+function closeStudio(){
+  const sc=document.getElementById('studioOverlay'); sc.classList.remove('show'); sc.setAttribute('aria-hidden','true');
+  if(studio.inst){ studio.inst.destroy(); studio.inst=null; }
+  window.speechSynthesis && window.speechSynthesis.cancel();
+}
+function studioMove(d){ if(!studio.inst) return; d>0 ? studio.inst.next() : studio.inst.prev(); }
+function studioTap(id){
+  if(id==='mic'){ const i = Math.max(0, ALPHABET.findIndex(l=>!(STATE.speakDone&&STATE.speakDone[l.letter]))); openSpeakLab('letters', i); return; }
+  if(id==='shelf'){ openSpeakLab('words', 0); return; }
+  if(id==='headphones'){ if(spk.url){ spkPlayMine(); } else showToast('Record yourself first, then listen here 🎧'); return; }
+  if(id==='mirror'){ const i=Math.max(0, ALPHABET.findIndex(l=>!(STATE.speakDone&&STATE.speakDone[l.letter]))); const l=ALPHABET[i]; showToast('👄 '+(SPEAK_HINTS[l.letter]||'')); return; }
+  if(id==='screen'){ showToast('🔊 '+studioLitCount()+' / 26 crystals lit'); return; }
+  if(id==='guide'){ speak("Hi! Let's practise together!", .9); return; }
+}
 
 /* ============================================================
    STARFIELD
