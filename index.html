@@ -43,7 +43,9 @@
 <meta name="apple-mobile-web-app-title" content="WordSpark">
 <title>WordSpark Kids ✨ | Adventures with Spark</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700;800&family=Amiri:wght@400;700&family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700;800&family=Amiri:wght@400;700&family=Atkinson+Hyperlegible:wght@700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700;800&family=Amiri:wght@400;700&family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700;800&family=Amiri:wght@400;700&family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --void:#1B1440; --void-2:#3A2470; --void-3:#7A3D8C; --horizon:#F0A26A;
@@ -461,6 +463,29 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 @keyframes nextBounce{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,8px);}}
 @keyframes nextGlow{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.95);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.1);}}
 @media (prefers-reduced-motion:reduce){.next-arrow,.world-wrap.is-next::before{animation:none!important}}
+.spk{text-align:center;}
+.spk-tabs{display:flex;gap:8px;justify-content:center;margin:2px 0 8px;}
+.spk-tabs button{font-family:'Baloo 2';font-weight:700;font-size:15px;padding:8px 22px;border-radius:999px;background:#fff;color:var(--ink-soft);box-shadow:0 3px 0 var(--line);}
+.spk-tabs button.active{background:var(--abc-1);color:#fff;box-shadow:0 3px 0 var(--abc-2);}
+.spk-big{font-family:'Baloo 2';font-weight:800;font-size:84px;line-height:1.05;color:var(--cat-2);min-height:96px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.spk-big .wimg{width:84px;height:84px;object-fit:contain;}
+.spk-big small{font-size:46px;opacity:.7;}
+.spk-big .spk-w{font-size:48px;}
+.spk-sub{font-weight:700;color:var(--ink-soft);margin-bottom:10px;min-height:20px;}
+.spk-hint{background:#fff;border-radius:16px;padding:12px 14px;margin:12px 0 0;font-weight:700;font-size:14px;line-height:1.6;color:var(--ink);box-shadow:0 2px 0 var(--line);}
+.spk-rec{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.spk-mic{width:84px;height:84px;border-radius:50%;font-size:38px;background:linear-gradient(#FF7A8A,#E5485D);box-shadow:0 6px 0 #B83247,0 10px 18px rgba(0,0,0,.2);transition:transform .1s;}
+.spk-mic:active{transform:translateY(4px);box-shadow:0 2px 0 #B83247;}
+.spk-mic.rec{animation:spkPulse .8s ease-in-out infinite;}
+@keyframes spkPulse{0%,100%{box-shadow:0 6px 0 #B83247,0 0 0 0 rgba(229,72,93,.5);}50%{box-shadow:0 6px 0 #B83247,0 0 0 18px rgba(229,72,93,0);}}
+.spk-rec-label{font-weight:700;color:var(--ink-soft);font-size:14px;min-height:20px;}
+.spk-nav{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-weight:700;color:var(--ink-soft);}
+.spk-nav .btn3d{min-width:64px;font-size:26px;}
+.verdict-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-weight:700;font-size:13px;color:var(--ink);}
+.verdict-row .vd{font-size:18px;}
+.verdict-row .vn{flex:1;}
+.verdict-row .vp{color:var(--ink-soft);font-weight:600;}
+@media (prefers-reduced-motion:reduce){.spk-mic.rec{animation:none}}
 .mascot-marker{position:absolute;width:44px;height:44px;z-index:3;top:-12px;left:50%;transform:translateX(-50%);}
 .map-row-enter{animation:mapRowEnter .55s cubic-bezier(.25,1.4,.4,1) both;}
 @keyframes mapRowEnter{from{opacity:0;transform:translateY(14px) scale(.92);}to{opacity:1;transform:translateY(0) scale(1);}}
@@ -910,6 +935,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
       <div class="grid letters" id="alphabetGrid"></div>
       <div style="margin-top:20px;">
         <button class="btn3d violet block" onclick="openMatchGame()">Play the Matching Game</button>
+        <button class="btn3d rose block" style="margin-top:10px;" onclick="openSpeakLab('letters',0)">🎤 Pronunciation Lab</button>
       </div>
     </div>
 
@@ -1061,6 +1087,12 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
       </div>
 
       <div class="legal-card" style="margin-bottom:14px;">
+        <div class="sr-title" style="font-size:15px;margin-bottom:4px;" id="verdictTitle">📊 Is it sticking?</div>
+        <div class="sr-sub" style="margin-bottom:8px;" id="verdictSub"></div>
+        <div id="verdictList"></div>
+      </div>
+
+      <div class="legal-card" style="margin-bottom:14px;">
         <div class="sr-title" style="font-size:15px;margin-bottom:4px;">🗺️ The Recap Adventure</div>
         <div class="sr-sub" style="margin-bottom:12px;">Short, playful rides through what your child has already learned — not new content, just an honest check of what's sticking.</div>
         <div id="checkpointSummaryList"></div>
@@ -1069,6 +1101,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
           <button class="btn3d violet" style="font-size:13px;padding:12px 8px;" onclick="startPlaneCheckpoint()">✈️ The Sky<br><span style="font-size:10px;font-weight:600;opacity:.8;">Sentences</span></button>
           <button class="btn3d rose" style="font-size:13px;padding:12px 8px;" onclick="startSpaceshipCheckpoint()">🚀 The Stars<br><span style="font-size:10px;font-weight:600;opacity:.8;">Planets</span></button>
           <button class="btn3d ghost" style="font-size:13px;padding:12px 8px;" onclick="startBoatCheckpoint()">⛵ Grand Voyage<br><span style="font-size:10px;font-weight:600;opacity:.8;">Everything</span></button>
+          <button class="btn3d violet" style="font-size:13px;padding:12px 8px;grid-column:1/-1;" onclick="startMemoryChallenge()">🧠 Memory Lane<br><span style="font-size:10px;font-weight:600;opacity:.8;">Words from a few days ago</span></button>
         </div>
       </div>
       <div class="legal-card" style="margin-bottom:14px;">
@@ -1153,6 +1186,35 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
   </main>
 </div>
 
+<div class="overlay" id="speakLabOverlay">
+  <div class="sheet spk">
+    <div class="sheet-drag"></div>
+    <button class="icon-btn sheet-close" onclick="closeSpeakLab()" id="spkCloseBtn" aria-label="Close"></button>
+    <div class="spk-tabs">
+      <button id="spkTabL" onclick="spkSetMode('letters')">ABC</button>
+      <button id="spkTabW" onclick="spkSetMode('words')">Words</button>
+    </div>
+    <div class="spk-big" id="spkBig">A</div>
+    <div class="spk-sub" id="spkSub"></div>
+    <div class="audio-row">
+      <button class="btn3d violet" onclick="spkHear(1)">🔊 Listen</button>
+      <button class="btn3d gold" onclick="spkHear(0.5)">🐢 Slow</button>
+      <button class="btn3d ghost" id="spkSoundBtn" onclick="spkHearSound()">🔤 Sound</button>
+    </div>
+    <div class="spk-hint" id="spkHint" dir="rtl"></div>
+    <div class="spk-rec">
+      <button class="spk-mic" id="spkMic" onclick="spkToggleRec()" aria-label="Record">🎤</button>
+      <div class="spk-rec-label" id="spkRecLabel">Your turn! Tap and say it</div>
+      <button class="btn3d rose" id="spkPlayBack" onclick="spkPlayMine()" style="display:none">🎧 Hear me</button>
+    </div>
+    <div class="spk-nav">
+      <button class="btn3d ghost" onclick="spkStep(-1)" aria-label="Previous">‹</button>
+      <span id="spkCount"></span>
+      <button class="btn3d ghost" onclick="spkStep(1)" aria-label="Next">›</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="wordOverlay">
   <div class="sheet">
     <div class="sheet-drag"></div>
@@ -1170,6 +1232,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
       <button class="btn3d block" style="--btn-bg:var(--abc-1);--btn-shadow:var(--abc-2)" onclick="markWordDone()">I Know It!</button>
     </div>
     <button class="btn3d rose block" style="margin-top:10px;" onclick="startSingleWordQuiz()">Play Mini Game</button>
+    <button class="btn3d ghost block" id="wdSayLabBtn" style="margin-top:10px;" onclick="openSpeakLabForCurrentWord()">🎤 Practise saying it</button>
   </div>
 </div>
 
@@ -2119,6 +2182,123 @@ function speak(text, rate){
   window.speechSynthesis.speak(u);
 }
 
+
+/* ============================================================
+   PRONUNCIATION LAB — يسمع الطفل الحرف/الكلمة (عادي وبطيء) ثم يقولها
+   ويسمع صوته. لا تصحيح آلي مزيّف: المقارنة بالأذن، والتسجيل يبقى في
+   ذاكرة الجهاز مؤقتاً ولا يُرفع لأي خادم.
+   ============================================================ */
+const SPEAK_HINTS = {
+  A:'افتح فمك واسعاً وقل «أَ» قصيرة كما في Apple',
+  B:'أطبق شفتيك ثم افتحهما بقوة: «بْ» — بلا حرف علّة بعدها',
+  C:'تُنطق «كْ» من آخر اللسان في هذه الكلمات، وليست سيناً',
+  D:'ضع طرف لسانك خلف أسنانك العليا ثم اتركه: «دْ»',
+  E:'ابتسم وافتح فمك قليلاً: «إِ» قصيرة كما في Egg',
+  F:'ضع أسنانك العليا على شفتك السفلى وانفخ: «فْ»',
+  G:'من آخر اللسان: «گْ» مثل الجيم المصرية في «جمل»',
+  H:'انفخ الهواء بلطف كأنك تُبخّر مرآة: «هْ»',
+  I:'«إ» قصيرة وخفيفة كما في In',
+  J:'«جْ» كالجيم في «جمل» بدون مدّ',
+  K:'«كْ» من آخر اللسان، ولا تنطق معها «ق»',
+  L:'ارفع طرف لسانك ولامس خلف الأسنان العليا: «لْ»',
+  M:'أطبق شفتيك وأخرج الصوت من أنفك: «مْ»',
+  N:'اللسان خلف الأسنان العليا والصوت من الأنف: «نْ»',
+  O:'استدر بشفتيك وافتح فمك: «أُو» قصيرة كما في Orange',
+  P:'مثل الباء لكن بنفخة هواء بلا صوت — ضع يدك أمام فمك وستشعر بالهواء',
+  Q:'«كْو» — كاف ثم واو خفيفة كما في Queen',
+  R:'ارفع اللسان للخلف دون أن يلمس شيئاً، ولا تكرّر الراء',
+  S:'قرّب أسنانك وانفخ الهواء: «سْ»',
+  T:'طرف اللسان خلف الأسنان العليا ثم اتركه: «تْ»',
+  U:'«أَ» قصيرة قريبة من الفتحة كما في Up',
+  V:'أسنانك العليا على الشفة السفلى مع صوت من الحلق: «ڤْ»',
+  W:'استدر بشفتيك كالواو: «وْ»',
+  X:'«كْس» — كاف ثم سين بسرعة',
+  Y:'«يْ» كالياء في «يد»',
+  Z:'مثل السين لكن مع اهتزاز في الحلق: «زْ» — ضع يدك على رقبتك وستحسّه'
+};
+let spk = {mode:'letters', i:0, rec:null, chunks:[], url:null, stream:null, timer:null};
+function spkList(){ return spk.mode==='letters' ? ALPHABET : WORDS; }
+function spkItem(){ return spkList()[spk.i]; }
+function openSpeakLab(mode, idx){
+  spk.mode = mode||'letters'; spk.i = idx||0;
+  spkRender(); openOverlay('speakLabOverlay');
+}
+function openSpeakLabForCurrentWord(){
+  const i = activeWord ? WORDS.findIndex(w=>w.id===activeWord.id) : 0;
+  closeOverlay('wordOverlay');
+  openSpeakLab('words', Math.max(0,i));
+}
+function spkSetMode(m){ spk.mode=m; spk.i=0; spkRender(); }
+function spkStep(d){ const n=spkList().length; spk.i=(spk.i+d+n)%n; spkRender(); }
+function spkResetRec(){
+  if(spk.rec && spk.rec.state==='recording'){ try{ spk.rec.onstop=null; spk.rec.stop(); }catch(e){} }
+  if(spk.stream){ spk.stream.getTracks().forEach(t=>t.stop()); spk.stream=null; }
+  clearTimeout(spk.timer);
+  if(spk.url){ URL.revokeObjectURL(spk.url); spk.url=null; }
+  const m=document.getElementById('spkMic'); if(m) m.classList.remove('rec');
+  const pb=document.getElementById('spkPlayBack'); if(pb) pb.style.display='none';
+}
+function spkRender(){
+  spkResetRec();
+  const it = spkItem();
+  const isL = spk.mode==='letters';
+  document.getElementById('spkTabL').classList.toggle('active', isL);
+  document.getElementById('spkTabW').classList.toggle('active', !isL);
+  document.getElementById('spkBig').innerHTML = isL
+    ? `${it.letter}<small>${it.lower}</small>`
+    : `<span>${pic(it)}</span><span class="spk-w">${it.en}</span>`;
+  document.getElementById('spkSub').textContent = isL ? `${it.letter} is for ${it.word}` : '';
+  document.getElementById('spkSoundBtn').style.display = isL ? '' : 'none';
+  const h = document.getElementById('spkHint');
+  h.style.display = isL ? '' : 'none';
+  if(isL) h.textContent = '👄 ' + (SPEAK_HINTS[it.letter]||'');
+  document.getElementById('spkRecLabel').textContent = 'Your turn! Tap and say it';
+  document.getElementById('spkCount').textContent = (spk.i+1)+' / '+spkList().length;
+}
+function spkHear(rate){
+  const it = spkItem();
+  speak(spk.mode==='letters' ? it.letter : it.en, rate);
+}
+function spkHearSound(){
+  const it = spkItem();
+  const d = (typeof LETTER_LESSON_DATA!=='undefined') ? LETTER_LESSON_DATA[it.letter] : null;
+  speak(d && d.phonicsText ? d.phonicsText : it.letter, 0.7);
+}
+async function spkToggleRec(){
+  const lab = document.getElementById('spkRecLabel');
+  if(spk.rec && spk.rec.state==='recording'){ spk.rec.stop(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ lab.textContent='Recording is not available on this device'; return; }
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  try{ spk.stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ lab.textContent='Please allow the microphone to practise 🎤'; return; }
+  spk.chunks = [];
+  const rec = new MediaRecorder(spk.stream); spk.rec = rec;
+  rec.ondataavailable = e=>{ if(e.data && e.data.size) spk.chunks.push(e.data); };
+  rec.onstop = ()=>{
+    clearTimeout(spk.timer);
+    if(spk.stream){ spk.stream.getTracks().forEach(t=>t.stop()); spk.stream=null; }
+    document.getElementById('spkMic').classList.remove('rec');
+    if(!spk.chunks.length) return;
+    const blob = new Blob(spk.chunks, {type: rec.mimeType || 'audio/mp4'});
+    if(spk.url) URL.revokeObjectURL(spk.url);
+    spk.url = URL.createObjectURL(blob);
+    document.getElementById('spkPlayBack').style.display = '';
+    lab.textContent = 'Great try! Now listen to yourself 🎧';
+    STATE.speakTries = (STATE.speakTries||0)+1; saveState();
+    playChime();
+    setTimeout(spkPlayMine, 500);
+  };
+  rec.start();
+  document.getElementById('spkMic').classList.add('rec');
+  lab.textContent = 'Listening… tap again when done';
+  spk.timer = setTimeout(()=>{ if(rec.state==='recording') rec.stop(); }, 4000);
+}
+function spkPlayMine(){
+  if(!spk.url) return;
+  const a = new Audio(spk.url); a.volume = 1; a.play().catch(()=>{});
+}
+function closeSpeakLab(){ spkResetRec(); window.speechSynthesis && window.speechSynthesis.cancel(); closeOverlay('speakLabOverlay'); }
+
 /* ============================================================
    STARFIELD
    ============================================================ */
@@ -2370,6 +2550,7 @@ function initAfterActivation(){
     </button>`).join('');
 
   document.getElementById('wordCloseBtn').innerHTML = ICONS.close;
+  document.getElementById('spkCloseBtn').innerHTML = ICONS.close;
   document.getElementById('quizCloseBtn').innerHTML = ICONS.close;
   document.getElementById('matchCloseBtn').innerHTML = ICONS.close;
   document.getElementById('dragCloseBtn').innerHTML = ICONS.close;
@@ -2823,6 +3004,7 @@ function renderWeakWords(){
 }
 function renderParentZone(){
   renderCheckpointSummary();
+  renderVerdicts();
   renderWeeklyReportPreview();
   renderWeakWords();
   document.getElementById('parentStats').innerHTML = [
@@ -2995,11 +3177,11 @@ function scrollToWorldKey(key, btn){
   const target = document.getElementById('world-'+key);
   if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
 }
-function isWorldUnlocked(i){
+function isWorldUnlocked(i, real){
   if(i===0) return true;
   const node = MAP_WORLDS[i];
   if(node.kind==='soon') return false;
-  if(DEV_MODE) return true;
+  if(DEV_MODE && !real) return true;
   const prev = MAP_WORLDS[i-1];
   if(prev.kind==='soon') return false;
   const p = worldProgress(prev);
@@ -3015,7 +3197,7 @@ function currentActiveWorldIndex(){
   let furthest = 0;
   for(let i=0;i<MAP_WORLDS.length;i++){
     if(MAP_WORLDS[i].kind==='soon') continue;
-    if(!isWorldUnlocked(i)) continue;
+    if(!isWorldUnlocked(i,true)) continue; /* الأسهم تتبع التقدّم الحقيقي حتى في وضع المطوّر */
     furthest = i;
   }
   return furthest;
@@ -3558,7 +3740,13 @@ function renderMap(){
   renderIslandQuickNav();
   const wrap = document.getElementById('mapNodes');
   const aligns = ['left','right','center','left','right','center','left','right','center','left','right','center','left'];
-  const activeIdx = currentActiveWorldIndex();
+  let activeIdx = currentActiveWorldIndex();
+  /* إن كانت أبعد جزيرة مكتملة، أشِر إلى أول جزيرة مفتوحة لم تُكمل بعد */
+  { const f=MAP_WORLDS[activeIdx];
+    if(f && worldProgress(f).passed){
+      const alt=MAP_WORLDS.findIndex((w,k)=>w.kind!=='soon' && w.kind!=='sentence_gate' && isWorldUnlocked(k,true) && !worldProgress(w).passed);
+      if(alt>=0) activeIdx=alt;
+    } }
   wrap.innerHTML = MAP_WORLDS.map((n,i)=>{
     const unlocked = isWorldUnlocked(i);
     const p = worldProgress(n);
@@ -5362,23 +5550,26 @@ function catItems(cat){ return cat.items.map((it,i)=>({id:cat.key+'_'+i, en:it[0
    than "did they finish?". No visible timer (avoids pressure); time
    per word is logged silently for a future parent-facing trend view.
    ============================================================ */
-const ISLAND_CHECKPOINT_KEYS = ['numbers','animals','fruits','colors','shapes','family','body','feelings','school','actions','ocean'];
+const ISLAND_CHECKPOINT_KEYS = ['alphabet','words','numbers','animals','fruits','colors','shapes','family','body','feelings','school','actions','ocean'];
 const PLANET_CHECKPOINT_KEYS = ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','pluto'];
 function getPoolByKeys(keys){
-  const items = [];
+  const items = []; const seen = new Set();
+  const add = it=>{ const k=String(it.en).toLowerCase(); if(seen.has(k)) return; seen.add(k); items.push(it); };
   keys.forEach(key=>{
+    if(key==='alphabet'){ ALPHABET.forEach(l=>{ if((STATE.lettersDone||[]).includes(l.id)) add({id:'abc_'+l.letter, en:l.word, emoji:l.emoji}); }); return; }
+    if(key==='words'){ WORDS.forEach(w=>{ if((STATE.wordsDone||[]).includes(w.id)) add({id:w.id, en:w.en, emoji:w.emoji}); }); return; }
     const cat = findCat(key);
     if(!cat) return;
     const done = STATE.catProgress[key]||[];
-    catItems(cat).forEach(it=>{ if(done.includes(it.id)) items.push(it); });
+    catItems(cat).forEach(it=>{ if(done.includes(it.id)) add(it); });
   });
   return items;
 }
 let wordCheckState = null;
-function startWordCheckpoint(type, keys, emoji, minPool, count){
+function startWordCheckpoint(type, keys, emoji, minPool, count, onlyFrom){
   const pool = getPoolByKeys(keys);
   if(pool.length < minPool){ showToast('Explore a bit more first! '+emoji); return; }
-  const questions = shuffle(pool.slice()).slice(0, Math.min(count, pool.length));
+  const questions = shuffle((onlyFrom||pool).slice()).slice(0, Math.min(count, (onlyFrom||pool).length));
   wordCheckState = {type, emoji, questions, pool, idx:0, score:0, wrong:[], startTime:Date.now(), qStart:Date.now()};
   document.getElementById('quizAudioBtn').onclick = repeatWordCheckAudio;
   renderWordCheckQuestion();
@@ -5451,7 +5642,7 @@ function getWeakWords(limit){
   weak.sort((a,b)=> new Date(b[1].lastSeen) - new Date(a[1].lastSeen));
   return weak.slice(0, limit||6).map(([word,m])=>({word, ...m}));
 }
-const CHECKPOINT_TITLES = {car:'the Road', spaceship:'the Stars', boat:'the Grand Voyage'};
+const CHECKPOINT_TITLES = {car:'the Road', spaceship:'the Stars', boat:'the Grand Voyage', memory:'Memory Lane'};
 function finishWordCheckpoint(){
   const {type, score, questions, wrong, startTime} = wordCheckState;
   STATE.checkpoints = STATE.checkpoints || [];
@@ -5460,6 +5651,47 @@ function finishWordCheckpoint(){
   grantReward(score*2, score, 0);
   celebrate('Checkpoint Complete!', 'You caught '+score+' out of '+questions.length+' words on '+(CHECKPOINT_TITLES[type]||'the way')+'!', [[ICONS.star,'+'+score],[ICONS.coin,'+'+(score*2)]]);
   renderParentZone();
+}
+/* تحدّي الذاكرة: كلمات سبق أن أجاب عنها الطفل قبل يومين فأكثر — قياس احتفاظ حقيقي. */
+function startMemoryChallenge(){
+  const keys = ISLAND_CHECKPOINT_KEYS.concat(PLANET_CHECKPOINT_KEYS);
+  const pool = getPoolByKeys(keys);
+  const cutoff = Date.now() - 2*86400000;
+  const old = pool.filter(it=>{ const m=(STATE.mastery||{})[it.en]; return m && m.lastSeen && new Date(m.lastSeen).getTime() < cutoff; });
+  if(old.length < 6 || pool.length < 8){
+    showToast(((STATE.settings&&STATE.settings.language)==='ar') ? 'يفتح تحدّي الذاكرة بعد أيام من تدريب الطفل على الكلمات 🧠' : 'Memory Lane opens a few days after your child has practised 🧠');
+    return;
+  }
+  startWordCheckpoint('memory', keys, '🧠', 8, 10, old);
+}
+function renderVerdicts(){
+  const el = document.getElementById('verdictList'); if(!el) return;
+  const ar = (STATE.settings && STATE.settings.language)==='ar';
+  const m = STATE.mastery || {};
+  document.getElementById('verdictTitle').textContent = ar ? '📊 هل ثبّتت المعلومة؟' : '📊 Is it sticking?';
+  document.getElementById('verdictSub').textContent = ar
+    ? 'من إجابات الطفل في الألعاب ورحلات التقييم. 🟢 ثبّت (٨٠٪ فأكثر) · 🟡 يحتاج مراجعة · 🔴 يُفضَّل إعادة الجزيرة'
+    : 'From your child\'s answers in games and recaps. 🟢 Solid (80%+) · 🟡 Needs review · 🔴 Repeat the island';
+  const defs = [
+    {title: ar?'الحروف':'Alphabet', words: ALPHABET.map(l=>l.word)},
+    {title: ar?'الكلمات الأولى':'First Words', words: WORDS.map(w=>w.en)}
+  ];
+  ISLAND_CHECKPOINT_KEYS.concat(PLANET_CHECKPOINT_KEYS).forEach(k=>{
+    const c = findCat(k); if(c) defs.push({title:c.title, words:c.items.map(i=>i[0])});
+  });
+  const rows = []; let none = 0;
+  defs.forEach(d=>{
+    let ok=0, tot=0;
+    d.words.forEach(w=>{ const x=m[w]; if(x){ ok+=x.correct; tot+=x.correct+x.wrong; } });
+    if(tot < 4){ none++; return; }
+    const pct = Math.round(ok/tot*100);
+    const dot = pct>=80 ? '🟢' : pct>=60 ? '🟡' : '🔴';
+    rows.push(`<div class="verdict-row"><span class="vd">${dot}</span><span class="vn">${d.title}</span><span class="vp">${pct}%</span></div>`);
+  });
+  const tries = STATE.speakTries||0;
+  const foot = `<div class="sr-sub" style="padding-top:6px;">${ar ? ('🎤 محاولات النطق: '+tries) : ('🎤 Speaking practice: '+tries+' tries')}</div>`;
+  el.innerHTML = (rows.length ? rows.join('') : `<div class="sr-sub">${ar?'لا توجد بيانات كافية بعد — شغّل رحلات التقييم أو دعه يلعب أكثر.':'Not enough answers yet — try a Recap ride or let your child play a bit more.'}</div>`)
+    + (rows.length && none ? `<div class="sr-sub" style="padding-top:4px;">${ar?('لم تُقيَّم بعد: '+none):('Not assessed yet: '+none)}</div>` : '') + foot;
 }
 function startCarCheckpoint(){ startWordCheckpoint('car', ISLAND_CHECKPOINT_KEYS, '🚗', 8, 12); }
 function startSpaceshipCheckpoint(){ startWordCheckpoint('spaceship', PLANET_CHECKPOINT_KEYS, '🚀', 8, 12); }
@@ -5559,7 +5791,7 @@ function renderCheckpointSummary(){
   const el = document.getElementById('checkpointSummaryList');
   if(!el) return;
   const list = STATE.checkpoints || [];
-  const labels = {car:['🚗','The Road'], plane:['✈️','The Sky'], spaceship:['🚀','The Stars'], boat:['⛵','Grand Voyage']};
+  const labels = {car:['🚗','The Road'], plane:['✈️','The Sky'], spaceship:['🚀','The Stars'], boat:['⛵','Grand Voyage'], memory:['🧠','Memory Lane']};
   const rows = Object.keys(labels).map(type=>{
     const runs = list.filter(c=>c.type===type);
     const last = runs.length ? runs[runs.length-1] : null;
@@ -5568,7 +5800,9 @@ function renderCheckpointSummary(){
       return `<div class="sr-sub" style="padding:4px 0;">${emoji} ${name}: not tried yet</div>`;
     }
     const pct = Math.round(last.score/last.total*100);
-    return `<div class="sr-sub" style="padding:4px 0;">${emoji} ${name}: <b>${last.score}/${last.total}</b> (${pct}%) — ${new Date(last.date).toLocaleDateString()}</div>`;
+    let trend = '';
+    if(runs.length>=2){ const p=runs[runs.length-2]; const d=pct-Math.round(p.score/p.total*100); trend = d>0 ? ' ↗ +'+d+'%' : d<0 ? ' ↘ '+d+'%' : ' →'; }
+    return `<div class="sr-sub" style="padding:4px 0;">${emoji} ${name}: <b>${last.score}/${last.total}</b> (${pct}%)${trend} — ${new Date(last.date).toLocaleDateString()}</div>`;
   });
   el.innerHTML = rows.join('');
 }
