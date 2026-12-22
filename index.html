@@ -496,14 +496,21 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 #studioOverlay.show{display:block;}
 #studioCanvas{position:absolute;inset:0;}
 .st-back{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);font-size:20px;font-weight:800;color:#2c2a7a;box-shadow:0 3px 0 rgba(0,0,0,.2);z-index:2;}
-.st-rooms{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;display:flex;gap:8px;z-index:2;}
-.st-rooms button{min-width:46px;height:46px;padding:0 12px;border-radius:23px;background:rgba(255,255,255,.92);font-family:'Baloo 2';font-weight:700;font-size:14px;color:#2c2a7a;box-shadow:0 3px 0 rgba(0,0,0,.2);}
-.st-rooms button.on{background:#45e6d8;}
-.st-rooms button.lock{opacity:.55;}
-.st-hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:rgba(20,16,60,.78);color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;z-index:2;white-space:nowrap;pointer-events:none;transition:opacity .4s;}
-.st-arrow{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.85);font-size:30px;font-weight:800;color:#2c2a7a;box-shadow:0 3px 0 rgba(0,0,0,.2);z-index:2;}
-.st-arrow.l{left:8px;} .st-arrow.r{right:8px;}
-.st-count{position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);color:#fff;font-weight:800;font-size:13px;background:rgba(20,16,60,.6);padding:4px 12px;border-radius:999px;z-index:2;}
+.st-dots{position:absolute;top:calc(env(safe-area-inset-top,0px) + 28px);left:50%;transform:translateX(-50%);display:flex;gap:9px;z-index:2;}
+.st-dots i{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.35);}
+.st-dots i.on{background:#ffe15a;width:30px;border-radius:8px;} .st-dots i.done{background:#45e6d8;}
+.st-panel{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-width:440px;margin:0 auto;background:rgba(20,16,60,.86);border-radius:26px;padding:10px 16px 12px;text-align:center;color:#fff;z-index:2;}
+.st-letter{font-family:'Baloo 2';font-weight:800;font-size:38px;line-height:1.1;color:#ffe15a;}
+.st-say{font-weight:800;font-size:17px;}
+.st-hint{font-size:13px;opacity:.85;margin-top:3px;min-height:4px;line-height:1.6;}
+.st-go{display:block;width:100%;margin-top:8px;padding:12px;border-radius:20px;background:#45e6d8;color:#12103a;font-weight:800;font-size:22px;box-shadow:0 5px 0 #1f9c93;}
+.st-go:active{transform:translateY(3px);box-shadow:0 2px 0 #1f9c93;}
+.st-go.rec{background:#ff5d6c;color:#fff;box-shadow:0 5px 0 #b3303e;} .st-go:disabled{opacity:.55;}
+.st-alt{margin-top:10px;color:#fff;opacity:.75;font-weight:700;font-size:14px;text-decoration:underline;background:none;}
+.act-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:46px;height:46px;border-radius:50%;background:#fff;color:#2c2a7a;font-size:20px;font-weight:800;z-index:5;}
+.cert-share{background:#1f9c63;color:#fff;}
+#inAppNote{display:none;position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:120;background:#2c2a7a;color:#fff;border-radius:16px;padding:10px 12px;gap:8px;align-items:center;font-weight:700;font-size:13px;}
+#inAppNote span{flex:1;} #inAppNote button{background:#fff;color:#2c2a7a;border-radius:10px;padding:6px 10px;font-weight:800;}
 .mascot-marker{position:absolute;width:44px;height:44px;z-index:3;top:-12px;left:50%;transform:translateX(-50%);}
 .map-row-enter{animation:mapRowEnter .55s cubic-bezier(.25,1.4,.4,1) both;}
 @keyframes mapRowEnter{from{opacity:0;transform:translateY(14px) scale(.92);}to{opacity:1;transform:translateY(0) scale(1);}}
@@ -858,7 +865,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
   </div>
 </div>
 
-<div id="activationScreen">
+<div id="activationScreen" class="hidden">
+  <button class="act-close" onclick="closeActivation()" aria-label="Close">✕</button>
   <div class="bismillah-stars" id="activationStars"></div>
   <div style="position:relative;z-index:2;max-width:360px;margin:0 auto;padding:40px 22px;text-align:center;">
     <div class="splash-mascot spark-wrap" id="activationSpark" style="width:110px;margin:0 auto 18px;" onclick="tapActivationSpark()"></div>
@@ -867,7 +875,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
     <input id="activationInput" class="name-input" maxlength="24" placeholder="Activation code" style="text-align:center;letter-spacing:2px;text-transform:uppercase;">
     <button class="btn3d gold block" style="margin-top:14px;" onclick="submitActivationCode()">Unlock WordSpark Kids</button>
     <p id="activationError" style="color:#E5493B;font-weight:700;font-size:13px;margin-top:12px;min-height:18px;"></p>
-    <p style="color:var(--ink-soft, #8A7FBF);font-size:12px;margin-top:18px;line-height:1.6;">Don't have a code yet? Contact us to start your free trial or subscription.</p>
+    <p style="color:#D9D3FF;font-size:13px;margin-top:18px;line-height:1.6;">Alphabet Island is free forever. To open every world, subscribe and enter your code.</p>
   </div>
 </div>
 
@@ -936,10 +944,6 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
         <h1 id="welcomeMsg" class="display">Hi, Explorer!</h1>
         <p>Spark is waiting — pick a world to explore</p>
       </div>
-      <button class="studio-entry" id="studioEntry" onclick="openStudio()">
-        <span class="se-ico">🎙️</span>
-        <span class="se-txt"><b>Spark Studio</b><small>Hear it · Say it · Light the crystals</small></span>
-      </button>
       <div class="path-wrap">
         <div class="map-nodes" id="mapNodes"></div>
       </div>
@@ -954,10 +958,13 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
       </div>
       <div class="progress-track"><div class="progress-fill" id="alphaProgFill" style="width:0%"></div></div>
       <div class="section-title"><h2>Tap a letter</h2><span class="badge-count" id="alphaCount">0/26</span></div>
+      <button class="studio-entry" id="studioEntry" onclick="openStudio()">
+        <span class="se-ico">🎙️</span>
+        <span class="se-txt"><b>Spark Studio</b><small>Hear it · Say it · Light the crystals</small></span>
+      </button>
       <div class="grid letters" id="alphabetGrid"></div>
       <div style="margin-top:20px;">
         <button class="btn3d violet block" onclick="openMatchGame()">Play the Matching Game</button>
-        <button class="btn3d rose block" style="margin-top:10px;" onclick="openSpeakLab('letters',0)">🎤 Pronunciation Lab</button>
       </div>
     </div>
 
@@ -1211,11 +1218,14 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 <div id="studioOverlay" aria-hidden="true">
   <div id="studioCanvas"></div>
   <button class="st-back" onclick="closeStudio()" aria-label="Back">✕</button>
-  <div class="st-rooms" id="stRooms"></div>
-  <div class="st-hint" id="stHint">Drag to look around · Tap the 🎤</div>
-  <button class="st-arrow l" onclick="studioMove(-1)" aria-label="Previous spot">‹</button>
-  <button class="st-arrow r" onclick="studioMove(1)" aria-label="Next spot">›</button>
-  <div class="st-count" id="stCount"></div>
+  <div class="st-dots" id="stDots"></div>
+  <div class="st-panel" dir="rtl">
+    <div class="st-letter" id="stLetter" dir="ltr"></div>
+    <div class="st-say" id="stSay"></div>
+    <div class="st-hint" id="stHint"></div>
+    <button class="st-go" id="stGo" onclick="studioAct()"></button>
+    <button class="st-alt" id="stAlt" onclick="studioAlt()"></button>
+  </div>
 </div>
 
 <div class="overlay" id="speakLabOverlay">
@@ -1323,9 +1333,28 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
       <div class="reward-stats" id="certBonusStats" style="margin-top:10px;"></div>
       <div class="cert-line" style="margin-top:6px;">WordSpark Kids · with Spark</div>
     </div>
-    <button class="btn3d gold block" style="margin-top:16px;" onclick="closeOverlay('certOverlay')">Yay!</button>
+    <div id="certParents" dir="rtl" style="display:none;margin-top:12px;">
+      <button class="btn3d block cert-share" onclick="shareApp()">📤 شارك الإنجاز بالواتساب</button>
+      <button class="btn3d rose block" style="margin-top:10px;" onclick="closeOverlay('certOverlay'); openPaywall();">🔓 افتح بقية العوالم</button>
+    </div>
+    <button class="btn3d gold block" style="margin-top:12px;" onclick="closeOverlay('certOverlay')">Yay!</button>
   </div>
 </div>
+
+<div class="overlay" id="paywallOverlay">
+  <div class="sheet" dir="rtl" style="text-align:center;">
+    <div class="sheet-drag"></div>
+    <div style="font-size:44px;">🔒</div>
+    <h2 style="margin:4px 0;">هذا العالم لولي الأمر</h2>
+    <p style="font-weight:700;line-height:1.8;">13 جزيرة أخرى و4 فصول و9 كواكب تنتظر طفلك.<br>جزيرة الحروف تبقى مجانية دائماً.</p>
+    <p style="font-weight:800;margin-top:10px;">للمتابعة أجب: <span id="pwQ" dir="ltr" style="display:inline-block;"></span></p>
+    <input id="pwInput" class="name-input" inputmode="numeric" maxlength="3" style="text-align:center;margin-top:8px;">
+    <button class="btn3d gold block" style="margin-top:12px;" onclick="checkPaywall()">عندي كود</button>
+    <button class="btn3d rose block" id="pwSubscribe" style="margin-top:10px;" onclick="subscribeNow()">أريد الاشتراك</button>
+    <button style="background:none;margin-top:12px;font-weight:700;text-decoration:underline;" onclick="closeOverlay('paywallOverlay')">رجوع</button>
+  </div>
+</div>
+<div id="inAppNote" dir="rtl"><span>ليعمل المايك، افتح الرابط في Safari أو Chrome</span><button onclick="copyAppLink()">نسخ الرابط</button><button onclick="this.parentElement.style.display='none'" aria-label="إغلاق">✕</button></div>
 
 <div class="toast" id="toast"></div>
 
@@ -2105,11 +2134,10 @@ const APP_VERSION = '1.0.0';
    entire system becomes inert for release.
    ============================================================ */
 let DEV_MODE = localStorage.getItem('wordsparkDevMode_v1') === '1';
-/* Developer access: a 4-digit PIN, stored only as a SHA-256 hash (testing period).
-   NOTE: a 4-digit PIN can be brute-forced from its hash — before launch, replace it
-   with a long random key (change DEV_KEY_HASH only). Enter via the private link
-   (<site>/#dev=<pin>, turn off with #dev=off) or via the prompt. */
-const DEV_KEY_HASH = 'e2aabeaac667528d2d6cccc7bf1e93fc2881914a2625aa218bace5a7634e38df';
+/* Developer access: a long random key, stored only as a SHA-256 hash.
+   Enter via the private link
+   (<site>/#dev=<key>, turn off with #dev=off) or via the prompt. */
+const DEV_KEY_HASH = '4155bad9582cc5d9222721dba63647aa58f87f26c46159dcc7bd49732c864fdd';
 function _sha256(str){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const b=new TextEncoder().encode(str), l=b.length, n=((l+9+63)>>6)<<6, m=new Uint8Array(n);
@@ -2253,6 +2281,7 @@ function spkList(){ return spk.mode==='letters' ? ALPHABET : WORDS; }
 function spkItem(){ return spkList()[spk.i]; }
 function openSpeakLab(mode, idx){
   spk.mode = mode||'letters'; spk.i = idx||0;
+  document.getElementById('spkTabW').style.display = hasFullAccess() ? '' : 'none';
   spkRender(); openOverlay('speakLabOverlay');
 }
 function openSpeakLabForCurrentWord(){
@@ -2331,71 +2360,123 @@ function spkPlayMine(){
   if(!spk.url) return;
   const a = new Audio(spk.url); a.volume = 1; a.play().catch(()=>{});
 }
-function closeSpeakLab(){ spkResetRec(); window.speechSynthesis && window.speechSynthesis.cancel(); closeOverlay('speakLabOverlay');
-  if(studio && studio.inst){ studio.inst.setLit(studioPracticed()); renderStudioRooms(); } }
+function closeSpeakLab(){ spkResetRec(); window.speechSynthesis && window.speechSynthesis.cancel(); closeOverlay('speakLabOverlay'); }
 
 
 /* ============================================================
    SPARK STUDIO — غرف ثلاثية الأبعاد (٣٦٠°) يتحرك فيها الطفل،
    وبلّورات تضيء كلما تدرّب على حرف. المحرّك يُحمَّل عند الدخول فقط.
    ============================================================ */
-const STUDIO_ROOMS = [
-  {id:'voice', ico:'🎙️', need:0},
-  {id:'moon',  ico:'🌙', need:13},
-  {id:'ocean', ico:'🌊', need:26}
-];
-let studio = {inst:null, room:'voice', loading:false};
+const STUDIO_STEPS = ['listen','say','hear','reward'];
+let studio = {inst:null, loading:false, letter:0, step:0, url:null, rec:null, stream:null, timers:[], done:null, recorded:false};
 function studioPracticed(){ return ALPHABET.map(l=>!!(STATE.speakDone && STATE.speakDone[l.letter])); }
 function studioLitCount(){ return studioPracticed().filter(Boolean).length; }
+function studioRoomId(){ const n=studioLitCount(); return n>=26?'ocean':n>=13?'moon':'voice'; }
+function studioNextLetter(){ const i=ALPHABET.findIndex(l=>STATE.lettersDone.includes(l.id) && !(STATE.speakDone&&STATE.speakDone[l.letter])); if(i>-1) return i; return Math.max(0,STATE.lettersDone.length-1); }
 function loadStudioEngine(){
   if(window.WSStudio) return Promise.resolve();
-  return new Promise((ok,fail)=>{ const sc=document.createElement('script'); sc.src='studio/studio3d.js?v=2'; sc.onload=ok; sc.onerror=()=>fail(new Error('load')); document.head.appendChild(sc); });
+  return new Promise((ok,fail)=>{ const sc=document.createElement('script'); sc.src='studio/studio3d.js?v=3'; sc.onload=ok; sc.onerror=()=>{ sc.remove(); fail(new Error('load')); }; document.head.appendChild(sc); });
 }
-function renderStudioRooms(){
-  const n = studioLitCount(); const box = document.getElementById('stRooms'); box.innerHTML='';
-  STUDIO_ROOMS.forEach(r=>{
-    const b=document.createElement('button'); const locked = n < r.need;
-    b.textContent = locked ? '🔒 '+r.need : r.ico; b.className=(r.id===studio.room?'on ':'')+(locked?'lock':'');
-    b.setAttribute('aria-label', r.id);
-    b.onclick=()=>{ if(locked){ showToast('Practise '+r.need+' letters to open this room ✨'); return; } buildStudioRoom(r.id); };
-    box.appendChild(b);
-  });
-}
-function buildStudioRoom(id){
-  if(studio.inst){ studio.inst.destroy(); studio.inst=null; }
-  studio.room = id;
-  const hint = document.getElementById('stHint'); hint.style.opacity='1';
-  studio.inst = WSStudio.create(document.getElementById('studioCanvas'), {
-    room:id, maxDpr:1.75,
-    onTap: studioTap,
-    onSpot: (name)=>{ const i=studio.inst ? studio.inst.spots.findIndex(s=>s.name===name) : 0; document.getElementById('stCount').textContent=(i+1)+' / '+(studio.inst?studio.inst.spots.length:4); }
-  });
-  studio.inst.setLit(studioPracticed());
-  renderStudioRooms();
-  setTimeout(()=>{ hint.style.opacity='0'; }, 6000);
-}
-async function openStudio(){
-  if(studio.loading) return; studio.loading=true;
-  try{ await loadStudioEngine(); }
-  catch(e){ studio.loading=false; showToast('Could not open the studio — check your connection'); return; }
-  studio.loading=false;
-  const sc=document.getElementById('studioOverlay'); sc.classList.add('show'); sc.setAttribute('aria-hidden','false');
-  try{ buildStudioRoom(studio.room); }
-  catch(e){ sc.classList.remove('show'); showToast('Your device cannot show the 3D studio'); }
-}
-function closeStudio(){
-  const sc=document.getElementById('studioOverlay'); sc.classList.remove('show'); sc.setAttribute('aria-hidden','true');
-  if(studio.inst){ studio.inst.destroy(); studio.inst=null; }
+function studioLater(fn,ms){ studio.timers.push(setTimeout(fn,ms)); }
+function studioClear(){
+  studio.timers.forEach(clearTimeout); studio.timers=[];
+  if(studio.rec){ studio.rec.onstop=null; try{ studio.rec.stop(); }catch(e){} studio.rec=null; }
+  if(studio.stream){ studio.stream.getTracks().forEach(t=>t.stop()); studio.stream=null; }
   window.speechSynthesis && window.speechSynthesis.cancel();
 }
-function studioMove(d){ if(!studio.inst) return; d>0 ? studio.inst.next() : studio.inst.prev(); }
+/* زيارة قصيرة لحرف واحد. done: ما يحدث بعد الخروج (الاحتفال بعد الدرس). */
+async function openStudio(letterIdx, done){
+  const after = done || null;
+  if(studio.loading) return; studio.loading=true;
+  try{ await loadStudioEngine(); }
+  catch(e){ studio.loading=false; if(after) after(); else showToast('Could not open the studio — check your connection'); return; }
+  studio.loading=false;
+  studio.letter = (typeof letterIdx==='number') ? letterIdx : studioNextLetter();
+  studio.done = after; studio.recorded=false;
+  const sc=document.getElementById('studioOverlay'); sc.classList.add('show'); sc.setAttribute('aria-hidden','false');
+  try{
+    if(studio.inst) studio.inst.destroy();
+    studio.inst = WSStudio.create(document.getElementById('studioCanvas'), {room:studioRoomId(), maxDpr:1.75, onTap:studioTap});
+    studio.inst.setLit(studioPracticed());
+    studioStep(0);
+  }catch(e){ closeStudio(); showToast('Your device cannot show the 3D studio'); }
+}
+function closeStudio(){
+  studioClear();
+  if(studio.url){ URL.revokeObjectURL(studio.url); studio.url=null; }
+  const sc=document.getElementById('studioOverlay'); sc.classList.remove('show'); sc.setAttribute('aria-hidden','true');
+  if(studio.inst){ studio.inst.destroy(); studio.inst=null; }
+  const after=studio.done; studio.done=null; if(after) after();
+}
+function studioStep(n){
+  studioClear();
+  studio.step=n;
+  const key=STUDIO_STEPS[n], l=ALPHABET[studio.letter];
+  studio.inst.focus({listen:'screen', say:'mic', hear:'headphones', reward:'crystal'}[key], studio.letter);
+  document.getElementById('stDots').innerHTML = STUDIO_STEPS.map((s,i)=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('');
+  document.getElementById('stLetter').textContent = l.letter+' '+l.lower;
+  const ui = {
+    listen:['اسمع الحرف','','🔊 اسمع',''],
+    say:['قل الحرف بصوتك', SPEAK_HINTS[l.letter]||'', '🎤 تكلّم', 'المايك لا يعمل؟ تخطَّ'],
+    hear:['اسمع صوتك','ثم اسمع النطق الصحيح وقارن','🎧 اسمع','🎤 أعد التسجيل'],
+    reward: studio.recorded ? ['أحسنت! أضأت بلّورة الحرف 💎','','✓ رجوع للجزيرة',''] : ['انتهت الزيارة','تقدر ترجع وتسجّل صوتك لتضيء البلّورة','✓ رجوع للجزيرة','']
+  }[key];
+  document.getElementById('stSay').textContent=ui[0];
+  document.getElementById('stHint').textContent=ui[1];
+  const go=document.getElementById('stGo'); go.textContent=ui[2]; go.disabled=false; go.classList.remove('rec');
+  const alt=document.getElementById('stAlt'); alt.textContent=ui[3]; alt.style.display=ui[3]?'':'none';
+  if(key==='listen') studioLater(studioSayCorrect, 900);
+  if(key==='reward'){ studio.inst.setLit(studioPracticed()); if(studio.recorded) playChime(); }
+}
+function studioSayCorrect(){ const l=ALPHABET[studio.letter]; speak(l.letter+'. '+l.letter+' is for '+l.word+'.', .8); }
+function studioAct(){
+  const key=STUDIO_STEPS[studio.step], go=document.getElementById('stGo');
+  if(key==='listen'){ studioClear(); go.disabled=true; studioSayCorrect(); studioLater(()=>studioStep(1), 2800); return; }
+  if(key==='say'){ studioRecord(); return; }
+  if(key==='hear'){
+    studioClear(); go.disabled=true;
+    const finish=()=>{ studioSayCorrect(); studioLater(()=>studioStep(3), 2800); };
+    const a=new Audio(studio.url); let moved=false;
+    const once=()=>{ if(moved) return; moved=true; studioLater(finish, 400); };
+    a.onended=once; a.onerror=once; a.play().catch(once); studioLater(once, 4500);
+    return;
+  }
+  closeStudio();
+}
+function studioAlt(){
+  const key=STUDIO_STEPS[studio.step];
+  if(key==='say'){ studioStep(3); return; }
+  if(key==='hear'){ studioStep(1); }
+}
 function studioTap(id){
-  if(id==='mic'){ const i = Math.max(0, ALPHABET.findIndex(l=>!(STATE.speakDone&&STATE.speakDone[l.letter]))); openSpeakLab('letters', i); return; }
-  if(id==='shelf'){ openSpeakLab('words', 0); return; }
-  if(id==='headphones'){ if(spk.url){ spkPlayMine(); } else showToast('Record yourself first, then listen here 🎧'); return; }
-  if(id==='mirror'){ const i=Math.max(0, ALPHABET.findIndex(l=>!(STATE.speakDone&&STATE.speakDone[l.letter]))); const l=ALPHABET[i]; showToast('👄 '+(SPEAK_HINTS[l.letter]||'')); return; }
-  if(id==='screen'){ showToast('🔊 '+studioLitCount()+' / 26 crystals lit'); return; }
-  if(id==='guide'){ speak("Hi! Let's practise together!", .9); return; }
+  const want={listen:'screen', say:'mic', hear:'headphones'}[STUDIO_STEPS[studio.step]];
+  if(id===want && !document.getElementById('stGo').disabled) studioAct();
+}
+/* التسجيل يبقى في ذاكرة الجهاز فقط ولا يُرفع لأي مكان */
+async function studioRecord(){
+  const go=document.getElementById('stGo'), hint=document.getElementById('stHint');
+  if(studio.rec && studio.rec.state==='recording'){ studio.rec.stop(); return; }
+  if(go.disabled) return;
+  if(!navigator.mediaDevices || !window.MediaRecorder){ hint.textContent='التسجيل غير متاح هنا — افتح التطبيق في Safari أو Chrome'; return; }
+  studioClear(); go.disabled=true;
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ go.disabled=false; hint.textContent='اسمح باستخدام المايك ليسمعك سبارك 🎤'; return; }
+  if(!studio.inst || STUDIO_STEPS[studio.step]!=='say'){ stream.getTracks().forEach(t=>t.stop()); return; }
+  const chunks=[], rec=new MediaRecorder(stream); studio.stream=stream; studio.rec=rec;
+  rec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop=()=>{
+    studio.rec=null; stream.getTracks().forEach(t=>t.stop()); studio.stream=null;
+    if(!chunks.length){ studioStep(1); return; }
+    if(studio.url) URL.revokeObjectURL(studio.url);
+    studio.url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'audio/mp4'}));
+    studio.recorded=true;
+    STATE.speakTries=(STATE.speakTries||0)+1;
+    STATE.speakDone=STATE.speakDone||{}; STATE.speakDone[ALPHABET[studio.letter].letter]=1; saveState();
+    studioStep(2);
+  };
+  rec.start(); go.disabled=false; go.classList.add('rec'); go.textContent='⏹ خلصت';
+  studioLater(()=>{ if(rec.state==='recording') rec.stop(); }, 3500);
 }
 
 /* ============================================================
@@ -2521,27 +2602,20 @@ function tapActivationSpark(){
     }
   }
 }
+/* الدخول مفتوح للجميع: جزيرة الحروف واستوديو سبارك مجانيان دائماً.
+   الكود يفتح بقية العوالم، ويُطلب من ولي الأمر فقط. */
+function hasFullAccess(){
+  if(DEV_MODE) return true;
+  const act = (STATE && STATE.activation) || {};
+  if(!act.code || !act.expiresAt || new Date(act.expiresAt) < new Date()) return false;
+  const days = act.lastChecked ? daysBetween(act.lastChecked, new Date()) : 999;
+  return !(days >= OFFLINE_GRACE_DAYS && !navigator.onLine);
+}
 function checkActivation(){
-  if(DEV_MODE){ proceedPastActivation(); return; } // تجاوز كامل أثناء التطوير — لا يمنعك اختبار التطبيق قبل تفعيل Firebase فعلياً
   const act = STATE.activation || {};
-  if(!act.code || !act.expiresAt){
-    showActivationGate('Enter your activation code to begin the adventure.');
-    return;
-  }
-  const expired = new Date(act.expiresAt) < new Date();
-  if(expired){
-    showActivationGate('Your subscription has ended. Enter a new code to continue, or contact us to renew.');
-    return;
-  }
-  /* مهلة عدم الاتصال: إن مضت أكثر من OFFLINE_GRACE_DAYS بلا تحقق ناجح، نطلب اتصالاً.
-     هذا يمنع فتح كود واحد على أجهزة لا نهائية بمجرد إبقائها بلا إنترنت. */
-  const daysSinceCheck = act.lastChecked ? daysBetween(act.lastChecked, new Date()) : 999;
-  if(daysSinceCheck >= OFFLINE_GRACE_DAYS && !navigator.onLine){
-    showActivationGate('Please connect to the internet once to continue.');
-    return;
-  }
-  if(daysSinceCheck >= ACTIVATION_RECHECK_DAYS && navigator.onLine && FIREBASE_DB_URL){
-    verifyCodeOnline(act.code, true); // فحص صامت في الخلفية، لا يمنع الدخول الفوري
+  if(act.code && navigator.onLine && FIREBASE_DB_URL){
+    const days = act.lastChecked ? daysBetween(act.lastChecked, new Date()) : 999;
+    if(days >= ACTIVATION_RECHECK_DAYS) verifyCodeOnline(act.code, true); // فحص صامت في الخلفية
   }
   proceedPastActivation();
 }
@@ -2582,7 +2656,7 @@ function verifyCodeOnline(code, silent){
     if(info.active === false){ fail('This code is no longer active. Please contact us.'); return null; }
     if(new Date(info.expiresAt) < new Date()){
       if(!silent) err.textContent = 'This code has expired.';
-      else showActivationGate('Your subscription has ended. Enter a new code to continue, or contact us to renew.');
+      else { STATE.activation.expiresAt = info.expiresAt; saveState(); renderMap(); }
       return null;
     }
     /* الأكواد القديمة بلا خانات تُقبل كما هي — لا نكسر مشتركاً قائماً */
@@ -2626,10 +2700,48 @@ function verifyCodeOnline(code, silent){
     fail('Could not connect — please try again.');
   });
 }
+let appStarted = false;
 function proceedPastActivation(){
   document.getElementById('activationScreen').classList.add('hidden');
+  if(appStarted){ renderMap(); if(hasFullAccess()) showToast('🔓 All worlds are open!'); return; }
+  appStarted = true;
   initAfterActivation();
   setTimeout(maybeShowInstall, 3000);   // الدعوة بعد الدخول، لا قبله
+  showInAppBrowserNote();
+}
+function closeActivation(){ document.getElementById('activationScreen').classList.add('hidden'); }
+
+/* ولي الأمر: نافذة العوالم المقفلة ← سؤال بسيط ← إدخال الكود */
+const SUBSCRIBE_WHATSAPP = '';   // رقم الاشتراك بصيغة 9665XXXXXXXX — يُعبَّأ قبل الإطلاق
+let paywallAnswer = 0;
+function openPaywall(){
+  document.getElementById('pwSubscribe').style.display = SUBSCRIBE_WHATSAPP ? '' : 'none';
+  const a = 6+Math.floor(Math.random()*4), b = 3+Math.floor(Math.random()*6);
+  paywallAnswer = a*b;
+  document.getElementById('pwQ').textContent = a+' × '+b+' = ؟';
+  document.getElementById('pwInput').value = '';
+  openOverlay('paywallOverlay');
+}
+function checkPaywall(){
+  if(parseInt(document.getElementById('pwInput').value,10) !== paywallAnswer){ playOops(); openPaywall(); return; }
+  closeOverlay('paywallOverlay');
+  showActivationGate('Enter your activation code to open every world.');
+}
+function subscribeNow(){
+  window.open('https://wa.me/'+SUBSCRIBE_WHATSAPP+'?text='+encodeURIComponent('السلام عليكم، أرغب بالاشتراك في WordSpark Kids'), '_blank');
+}
+function shareApp(){
+  const t = 'طفلي أنهى جزيرة الحروف 🎉 جرّبوا WordSpark Kids — جزيرة الحروف مجانية: ' + location.origin + location.pathname;
+  window.open('https://wa.me/?text='+encodeURIComponent(t), '_blank');
+}
+/* متصفح فيسبوك/إنستقرام الداخلي قد يمنع المايك والتثبيت */
+function showInAppBrowserNote(){
+  if(!/FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent)) return;
+  const d = document.getElementById('inAppNote'); if(d) d.style.display='flex';
+}
+function copyAppLink(){
+  const u = location.origin + location.pathname;
+  (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(()=>showToast('تم نسخ الرابط'), ()=>prompt('انسخ الرابط', u));
 }
 
 function init(){
@@ -2843,7 +2955,7 @@ const EN_STRINGS = {
   guideValuesTitle:'🕌 Our Values Commitment',
   guideValuesBody:'Every symbol, word, and story is checked so nothing shown to your child conflicts with Islamic values — no exceptions, reviewed continually as the app grows.',
   privacyTitle:'Privacy Policy',
-  privacyBody:"WordSpark Kids is designed with children's privacy as a priority.\n\n\u2022 All learning progress (letters, words, stars, coins, achievements) is stored locally on this device only.\n\u2022 We do not collect names, contact details, or personal information beyond the nickname you choose to enter, which never leaves this device.\n\u2022 No advertising or third-party tracking is used in this app.\n\u2022 Microphone and camera are never accessed.\n\u2022 If cloud sync is introduced in a future update, it will be opt-in and clearly explained before any data leaves the device.\n\nThis is a draft policy for an in-development product and should be reviewed by a qualified professional before public release.",
+  privacyBody:"WordSpark Kids is designed with children's privacy as a priority.\n\n\u2022 All learning progress (letters, words, stars, coins, achievements) is stored locally on this device only.\n\u2022 We do not collect names, contact details, or personal information beyond the nickname you choose to enter, which never leaves this device.\n\u2022 No advertising or third-party tracking is used in this app.\n\u2022 The microphone is used only when your child chooses to practise saying a letter or word. The recording stays in memory on this device, is never uploaded, and is discarded afterwards. The camera is never accessed.\n\u2022 If cloud sync is introduced in a future update, it will be opt-in and clearly explained before any data leaves the device.\n\nThis is a draft policy for an in-development product and should be reviewed by a qualified professional before public release.",
   termsTitle:'Terms of Use',
   termsBody:"By using WordSpark Kids, you agree to use the app for personal, non-commercial, educational purposes.\n\n\u2022 Content, characters (including Spark), illustrations, and design are the property of WordSpark Kids and may not be reproduced without permission.\n\u2022 The app is provided \"as is\" without warranty of any kind while in development.\n\u2022 Parents/guardians are responsible for supervising use by children.\n\u2022 These terms may be updated as the app evolves.\n\nThis is a draft for an in-development product and should be reviewed by a qualified professional before public release.",
   copyrightLine:'\u00A9 WordSpark Kids. All Rights Reserved.'
@@ -2890,7 +3002,7 @@ const AR_STRINGS = {
   guideValuesTitle:'🕌 التزامنا القيمي',
   guideValuesBody:'كل رمز وكلمة وقصة تُفحَص بعناية حتى لا يُعرَض لطفلك أي شيء يتعارض مع القيم الإسلامية — بلا استثناء، ومراجعة مستمرة مع نمو التطبيق.',
   privacyTitle:'سياسة الخصوصية',
-  privacyBody:'تم تصميم WordSpark Kids مع إعطاء الأولوية لخصوصية الأطفال.\n\n• يتم تخزين كل تقدم التعلم (الحروف، الكلمات، النجوم، العملات، الإنجازات) محليًا على هذا الجهاز فقط.\n• لا نجمع الأسماء أو بيانات الاتصال أو أي معلومات شخصية بخلاف الاسم المستعار الذي تختاره، والذي لا يغادر هذا الجهاز أبدًا.\n• لا يُستخدم أي إعلانات أو تتبع من جهات خارجية في هذا التطبيق.\n• لا يتم الوصول إلى الميكروفون أو الكاميرا أبدًا.\n• إذا تم تقديم المزامنة السحابية في تحديث مستقبلي، فستكون اختيارية وسيتم شرحها بوضوح قبل مغادرة أي بيانات للجهاز.\n\nهذه مسودة سياسة لمنتج قيد التطوير ويجب مراجعتها من قبل مختص مؤهل قبل الإصدار العلني.',
+  privacyBody:'تم تصميم WordSpark Kids مع إعطاء الأولوية لخصوصية الأطفال.\n\n• يتم تخزين كل تقدم التعلم (الحروف، الكلمات، النجوم، العملات، الإنجازات) محليًا على هذا الجهاز فقط.\n• لا نجمع الأسماء أو بيانات الاتصال أو أي معلومات شخصية بخلاف الاسم المستعار الذي تختاره، والذي لا يغادر هذا الجهاز أبدًا.\n• لا يُستخدم أي إعلانات أو تتبع من جهات خارجية في هذا التطبيق.\n• يُستخدم المايك فقط حين يختار طفلك التدرّب على نطق حرف أو كلمة، ويبقى التسجيل على الجهاز ولا يُرفع لأي مكان ويُحذف بعدها. ولا تُستخدم الكاميرا أبداً.\n• إذا تم تقديم المزامنة السحابية في تحديث مستقبلي، فستكون اختيارية وسيتم شرحها بوضوح قبل مغادرة أي بيانات للجهاز.\n\nهذه مسودة سياسة لمنتج قيد التطوير ويجب مراجعتها من قبل مختص مؤهل قبل الإصدار العلني.',
   termsTitle:'شروط الاستخدام',
   termsBody:'باستخدامك لتطبيق WordSpark Kids، فإنك توافق على استخدام التطبيق لأغراض شخصية وتعليمية غير تجارية.\n\n• المحتوى والشخصيات (بما في ذلك سبارك) والرسومات والتصميم هي ملك لـ WordSpark Kids ولا يجوز نسخها دون إذن.\n• يتم توفير التطبيق "كما هو" دون أي ضمان أثناء مرحلة التطوير.\n• الآباء وأولياء الأمور مسؤولون عن الإشراف على استخدام الأطفال للتطبيق.\n• قد يتم تحديث هذه الشروط مع تطور التطبيق.\n\nهذه مسودة لمنتج قيد التطوير ويجب مراجعتها من قبل مختص مؤهل قبل الإصدار العلني.',
   copyrightLine:'© جميع الحقوق محفوظة لـ WordSpark Kids.'
@@ -3280,6 +3392,7 @@ function isWorldUnlocked(i, real){
   if(i===0) return true;
   const node = MAP_WORLDS[i];
   if(node.kind==='soon') return false;
+  if(!hasFullAccess()) return false;
   if(DEV_MODE && !real) return true;
   const prev = MAP_WORLDS[i-1];
   if(prev.kind==='soon') return false;
@@ -4227,7 +4340,7 @@ function playIslandCelebration(idx){
   setTimeout(()=>{
     celebratingWorldKey = null;
     renderMap();
-    maybePlayJourney(idx);
+    if(hasFullAccess()) maybePlayJourney(idx);
   }, 2200);
 }
 function worldTap(i){
@@ -4237,6 +4350,8 @@ function worldTap(i){
   if(!unlocked){
     if(node.kind==='soon'){
       sparkSay('This magical land is still being built — check back soon!', 'thinking');
+    } else if(!hasFullAccess()){
+      openPaywall();
     } else {
       sparkSay('Finish a bit more of the world before this one to unlock it!', 'encourage');
     }
@@ -5563,14 +5678,17 @@ function lessonComplete(){
   saveState();
   showScreen('screenAlphabet');
   renderAlphabet(); renderHeader(); renderMap();
-  playFanfare();
-  if(justMasteredAlphabet){
-    showCertificate('Alphabet Island — World Complete!', [[ICONS.star,'+5'],[ICONS.coin,'+20']]);
-  } else {
-    const cLine = pick(LETTER_COMPLETE_LINES);
-    celebrate(cLine[0], cLine[1].replace('{L}', letter), [[ICONS.star,'+3'],[ICONS.coin,'+10']]);
-  }
-  checkAchievements();
+  const reward = ()=>{
+    playFanfare();
+    if(justMasteredAlphabet){
+      showCertificate('Alphabet Island — World Complete!', [[ICONS.star,'+5'],[ICONS.coin,'+20']]);
+    } else {
+      const cLine = pick(LETTER_COMPLETE_LINES);
+      celebrate(cLine[0], cLine[1].replace('{L}', letter), [[ICONS.star,'+3'],[ICONS.coin,'+10']]);
+    }
+    checkAchievements();
+  };
+  openStudio(ALPHABET.findIndex(l=>l.letter===letter), reward);
 }
 function bumpLettersToday(){
   const today = new Date().toDateString();
@@ -6056,6 +6174,8 @@ function showCertificate(line, bonusStats){
   const bonusEl = document.getElementById('certBonusStats');
   bonusEl.innerHTML = bonusStats ? bonusStats.map(([icon,val])=>
     `<div class="reward-stat">${icon}<b>${val}</b></div>`).join('') : '';
+  const par = document.getElementById('certParents');
+  if(par) par.style.display = (/Alphabet/.test(line) && !hasFullAccess()) ? '' : 'none';
   openOverlay('certOverlay');
   burstConfetti();
   renderHeader(); renderMap();
@@ -6310,6 +6430,9 @@ function doInstall(){
   }
 }
 function maybeShowInstall(){
+  /* لا تُعرض داخل متصفح فيسبوك (لا يثبّت أصلاً)، ولا فوق نافذة مفتوحة */
+  if(/FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent)) return;
+  if(document.querySelector('.overlay.show, #studioOverlay.show')) return;
   if(isStandalone()) return;                       // مثبَّت أصلاً
   /* شاشة التفعيل مفتوحة؟ لا نغطّي زرّ الدخول — ننتظر حتى يدخل الأب. */
   const gate = document.getElementById('activationScreen');
