@@ -492,21 +492,37 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 .studio-entry .se-txt{display:flex;flex-direction:column;}
 .studio-entry b{font-family:'Baloo 2';font-size:20px;line-height:1.1;}
 .studio-entry small{font-weight:600;opacity:.85;font-size:12.5px;}
-#studioOverlay{position:fixed;inset:0;z-index:150;background:#0e0b2a;display:none;}
+#studioOverlay{position:fixed;inset:0;z-index:250;background:#0e0b2a;display:none;}
 #studioOverlay.show{display:block;}
-#studioCanvas{position:absolute;inset:0;}
-.st-back{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);font-size:20px;font-weight:800;color:#2c2a7a;box-shadow:0 3px 0 rgba(0,0,0,.2);z-index:2;}
-.st-dots{position:absolute;top:calc(env(safe-area-inset-top,0px) + 28px);left:50%;transform:translateX(-50%);display:flex;gap:9px;z-index:2;}
-.st-dots i{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.35);}
-.st-dots i.on{background:#ffe15a;width:30px;border-radius:8px;} .st-dots i.done{background:#45e6d8;}
-.st-panel{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-width:440px;margin:0 auto;background:rgba(20,16,60,.86);border-radius:26px;padding:10px 16px 12px;text-align:center;color:#fff;z-index:2;}
-.st-letter{font-family:'Baloo 2';font-weight:800;font-size:38px;line-height:1.1;color:#ffe15a;}
-.st-say{font-weight:800;font-size:17px;}
-.st-hint{font-size:13px;opacity:.85;margin-top:3px;min-height:4px;line-height:1.6;}
-.st-go{display:block;width:100%;margin-top:8px;padding:12px;border-radius:20px;background:#45e6d8;color:#12103a;font-weight:800;font-size:22px;box-shadow:0 5px 0 #1f9c93;}
-.st-go:active{transform:translateY(3px);box-shadow:0 2px 0 #1f9c93;}
-.st-go.rec{background:#ff5d6c;color:#fff;box-shadow:0 5px 0 #b3303e;} .st-go:disabled{opacity:.55;}
-.st-alt{margin-top:10px;color:#fff;opacity:.75;font-weight:700;font-size:14px;text-decoration:underline;background:none;}
+body.in-studio .spark-banner{display:none;}
+#studioCanvas,.st-dim,.st-ui{position:absolute;inset:0;}
+.st-dim{background:rgba(14,11,42,.66);pointer-events:none;transition:opacity .5s;}
+.st-ui{display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#fff;text-align:center;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);}
+.st-top{width:100%;display:flex;justify-content:center;position:relative;min-height:56px;}
+.st-back{position:absolute;left:0;top:4px;width:46px;height:46px;border-radius:50%;background:#fff;font-size:20px;font-weight:800;color:#2c2a7a;}
+.st-steps{display:flex;gap:12px;align-items:center;}
+.st-steps i{font-style:normal;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.55;}
+.st-steps i.on{background:#ffe15a;opacity:1;transform:scale(1.18);} .st-steps i.done{background:#45e6d8;opacity:1;}
+.st-card{background:#fff;color:#2c2a7a;border-radius:34px;width:min(78vw,300px);padding:8px 10px 14px;box-shadow:0 10px 0 rgba(0,0,0,.25);cursor:pointer;}
+.st-card.talking{animation:stTalk .8s ease-in-out infinite;box-shadow:0 0 0 8px #ffe15a,0 0 40px #ffe15a;}
+@keyframes stTalk{50%{transform:scale(1.05);}}
+.st-letter{font-family:'Baloo 2';font-weight:800;font-size:min(27vw,104px);line-height:1.15;}
+.st-emoji{font-size:min(20vw,78px);line-height:1.15;}
+.st-word{font-family:'Baloo 2';font-weight:800;font-size:30px;}
+.st-bottom{width:100%;max-width:420px;}
+.st-say{font-weight:800;font-size:22px;min-height:36px;margin-bottom:34px;}
+.st-row{display:flex;align-items:center;justify-content:space-between;}
+.st-gowrap{position:relative;}
+.st-go{width:124px;height:124px;border-radius:50%;background:#45e6d8;color:#12103a;font-size:52px;box-shadow:0 7px 0 #1f9c93;}
+.st-go:active{transform:translateY(4px);box-shadow:0 3px 0 #1f9c93;}
+.st-go:disabled{background:#6f6b99;box-shadow:0 7px 0 #4b4873;opacity:.6;}
+.st-go.rec{background:#ff5d6c;box-shadow:0 0 0 12px rgba(255,93,108,.35),0 7px 0 #b3303e;animation:stTalk .9s ease-in-out infinite;}
+.st-hand{position:absolute;left:50%;top:-46px;margin-left:-22px;font-size:44px;line-height:1;pointer-events:none;animation:stTap .7s ease-in-out infinite alternate;}
+@keyframes stTap{to{transform:translateY(12px);}}
+.st-side{width:74px;min-height:74px;border-radius:24px;background:rgba(255,255,255,.16);color:#fff;font-size:28px;font-weight:700;line-height:1.1;}
+.st-side small{display:block;font-size:11px;}
+.st-side.ghost,.st-side:disabled{visibility:hidden;}
 .act-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:46px;height:46px;border-radius:50%;background:#fff;color:#2c2a7a;font-size:20px;font-weight:800;z-index:5;}
 .cert-share{background:#1f9c63;color:#fff;}
 #inAppNote{display:none;position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:120;background:#2c2a7a;color:#fff;border-radius:16px;padding:10px 12px;gap:8px;align-items:center;font-weight:700;font-size:13px;}
@@ -1217,14 +1233,28 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
 
 <div id="studioOverlay" aria-hidden="true">
   <div id="studioCanvas"></div>
-  <button class="st-back" onclick="closeStudio()" aria-label="Back">✕</button>
-  <div class="st-dots" id="stDots"></div>
-  <div class="st-panel" dir="rtl">
-    <div class="st-letter" id="stLetter" dir="ltr"></div>
-    <div class="st-say" id="stSay"></div>
-    <div class="st-hint" id="stHint"></div>
-    <button class="st-go" id="stGo" onclick="studioAct()"></button>
-    <button class="st-alt" id="stAlt" onclick="studioAlt()"></button>
+  <div class="st-dim" id="stDim"></div>
+  <div class="st-ui" dir="rtl">
+    <div class="st-top">
+      <button class="st-back" onclick="closeStudio()" aria-label="إغلاق">✕</button>
+      <div class="st-steps" id="stSteps"></div>
+    </div>
+    <div class="st-card" id="stCard" onclick="studioRepeat()" dir="ltr">
+      <div class="st-letter" id="stLetter"></div>
+      <div class="st-emoji" id="stEmoji"></div>
+      <div class="st-word" id="stWord"></div>
+    </div>
+    <div class="st-bottom">
+      <div class="st-say" id="stSay" aria-live="polite"></div>
+      <div class="st-row">
+        <button class="st-side" id="stAlt" onclick="studioAlt()"></button>
+        <div class="st-gowrap">
+          <div class="st-hand" id="stHand" aria-hidden="true">👇</div>
+          <button class="st-go" id="stGo" onclick="studioAct()"></button>
+        </div>
+        <span class="st-side ghost"></span>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2367,8 +2397,8 @@ function closeSpeakLab(){ spkResetRec(); window.speechSynthesis && window.speech
    SPARK STUDIO — غرف ثلاثية الأبعاد (٣٦٠°) يتحرك فيها الطفل،
    وبلّورات تضيء كلما تدرّب على حرف. المحرّك يُحمَّل عند الدخول فقط.
    ============================================================ */
-const STUDIO_STEPS = ['listen','say','hear','reward'];
-let studio = {inst:null, loading:false, letter:0, step:0, url:null, rec:null, stream:null, timers:[], done:null, recorded:false};
+const STUDIO_STEPS = ['start','listen','say','compare','reward'];
+let studio = {inst:null, loading:false, letter:0, step:0, url:null, rec:null, stream:null, timers:[], done:null, recorded:false, token:0, audio:null};
 function studioPracticed(){ return ALPHABET.map(l=>!!(STATE.speakDone && STATE.speakDone[l.letter])); }
 function studioLitCount(){ return studioPracticed().filter(Boolean).length; }
 function studioRoomId(){ const n=studioLitCount(); return n>=26?'ocean':n>=13?'moon':'voice'; }
@@ -2378,13 +2408,37 @@ function loadStudioEngine(){
   return new Promise((ok,fail)=>{ const sc=document.createElement('script'); sc.src='studio/studio3d.js?v=3'; sc.onload=ok; sc.onerror=()=>{ sc.remove(); fail(new Error('load')); }; document.head.appendChild(sc); });
 }
 function studioLater(fn,ms){ studio.timers.push(setTimeout(fn,ms)); }
+function studioTalking(on){ const c=document.getElementById('stCard'); if(c) c.classList.toggle('talking', !!on); }
 function studioClear(){
+  studio.token++;
   studio.timers.forEach(clearTimeout); studio.timers=[];
   if(studio.rec){ studio.rec.onstop=null; try{ studio.rec.stop(); }catch(e){} studio.rec=null; }
   if(studio.stream){ studio.stream.getTracks().forEach(t=>t.stop()); studio.stream=null; }
+  if(studio.audio){ studio.audio.onended=null; studio.audio.onerror=null; studio.audio.pause(); }
   window.speechSynthesis && window.speechSynthesis.cancel();
+  studioTalking(false);
 }
-/* زيارة قصيرة لحرف واحد. done: ما يحدث بعد الخروج (الاحتفال بعد الدرس). */
+/* جمل متتابعة: [النص، اللغة]. لو لم يُبلغ الجهاز بانتهاء الصوت نكمل بمؤقّت. */
+function studioSay(lines, done){
+  const token=studio.token; let i=0;
+  const next=()=>{
+    if(token!==studio.token) return;
+    if(i>=lines.length){ studioTalking(false); if(done) done(); return; }
+    const [text,lang]=lines[i++]; let moved=false;
+    const go=()=>{ if(moved) return; moved=true; studioLater(next, 350); };
+    studioTalking(lang!=='ar-SA');
+    if('speechSynthesis' in window){
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang=lang; u.rate=lang==='ar-SA'?1:.75; u.pitch=1.1; u.volume=STATE.settings.soundVolume;
+      u.onend=go; u.onerror=go; studio.utter=u;
+      window.speechSynthesis.speak(u);
+    }
+    studioLater(go, 1200+text.length*110);
+  };
+  next();
+}
+function studioCorrectLines(){ const l=ALPHABET[studio.letter]; return [[l.letter+'.','en-US'],[l.letter+' is for '+l.word+'.','en-US']]; }
+/* زيارة قصيرة لحرف واحد، أول محطة في درسه: يسمع ← يقلّد ← يقارن ← يأخذ البلّورة */
 async function openStudio(letterIdx, done){
   const after = done || null;
   if(studio.loading) return; studio.loading=true;
@@ -2392,11 +2446,16 @@ async function openStudio(letterIdx, done){
   catch(e){ studio.loading=false; if(after) after(); else showToast('Could not open the studio — check your connection'); return; }
   studio.loading=false;
   studio.letter = (typeof letterIdx==='number') ? letterIdx : studioNextLetter();
-  studio.done = after; studio.recorded=false;
+  studio.done = after; studio.recorded=false; studio.micFailed=false;
   const sc=document.getElementById('studioOverlay'); sc.classList.add('show'); sc.setAttribute('aria-hidden','false');
+  document.body.classList.add('in-studio'); document.getElementById('sparkBanner').classList.remove('show');
+  const l=ALPHABET[studio.letter];
+  document.getElementById('stLetter').textContent = l.letter+l.lower;
+  document.getElementById('stEmoji').textContent = l.emoji;
+  document.getElementById('stWord').textContent = l.word;
   try{
     if(studio.inst) studio.inst.destroy();
-    studio.inst = WSStudio.create(document.getElementById('studioCanvas'), {room:studioRoomId(), maxDpr:1.75, onTap:studioTap});
+    studio.inst = WSStudio.create(document.getElementById('studioCanvas'), {room:studioRoomId(), maxDpr:1.75});
     studio.inst.setLit(studioPracticed());
     studioStep(0);
   }catch(e){ closeStudio(); showToast('Your device cannot show the 3D studio'); }
@@ -2405,78 +2464,117 @@ function closeStudio(){
   studioClear();
   if(studio.url){ URL.revokeObjectURL(studio.url); studio.url=null; }
   const sc=document.getElementById('studioOverlay'); sc.classList.remove('show'); sc.setAttribute('aria-hidden','true');
+  document.body.classList.remove('in-studio');
   if(studio.inst){ studio.inst.destroy(); studio.inst=null; }
   const after=studio.done; studio.done=null; if(after) after();
 }
+/* زر واحد كبير، واليد تظهر فقط حين يكون الدور على الطفل */
+function studioButton(icon, label, ready){
+  const go=document.getElementById('stGo'); go.textContent=icon; go.setAttribute('aria-label',label);
+  go.disabled=!ready; go.classList.remove('rec');
+  document.getElementById('stHand').style.display = ready ? '' : 'none';
+}
+function studioSide(html){ const b=document.getElementById('stAlt'); b.innerHTML=html||''; b.disabled=!html; }
+function studioText(t){ document.getElementById('stSay').textContent=t; }
 function studioStep(n){
   studioClear();
   studio.step=n;
   const key=STUDIO_STEPS[n], l=ALPHABET[studio.letter];
-  studio.inst.focus({listen:'screen', say:'mic', hear:'headphones', reward:'crystal'}[key], studio.letter);
-  document.getElementById('stDots').innerHTML = STUDIO_STEPS.map((s,i)=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('');
-  document.getElementById('stLetter').textContent = l.letter+' '+l.lower;
-  const ui = {
-    listen:['اسمع الحرف','','🔊 اسمع',''],
-    say:['قل الحرف بصوتك', SPEAK_HINTS[l.letter]||'', '🎤 تكلّم', 'المايك لا يعمل؟ تخطَّ'],
-    hear:['اسمع صوتك','ثم اسمع النطق الصحيح وقارن','🎧 اسمع','🎤 أعد التسجيل'],
-    reward: studio.recorded ? ['أحسنت! أضأت بلّورة الحرف 💎','','✓ رجوع للجزيرة',''] : ['انتهت الزيارة','تقدر ترجع وتسجّل صوتك لتضيء البلّورة','✓ رجوع للجزيرة','']
-  }[key];
-  document.getElementById('stSay').textContent=ui[0];
-  document.getElementById('stHint').textContent=ui[1];
-  const go=document.getElementById('stGo'); go.textContent=ui[2]; go.disabled=false; go.classList.remove('rec');
-  const alt=document.getElementById('stAlt'); alt.textContent=ui[3]; alt.style.display=ui[3]?'':'none';
-  if(key==='listen') studioLater(studioSayCorrect, 900);
-  if(key==='reward'){ studio.inst.setLit(studioPracticed()); if(studio.recorded) playChime(); }
-}
-function studioSayCorrect(){ const l=ALPHABET[studio.letter]; speak(l.letter+'. '+l.letter+' is for '+l.word+'.', .8); }
-function studioAct(){
-  const key=STUDIO_STEPS[studio.step], go=document.getElementById('stGo');
-  if(key==='listen'){ studioClear(); go.disabled=true; studioSayCorrect(); studioLater(()=>studioStep(1), 2800); return; }
-  if(key==='say'){ studioRecord(); return; }
-  if(key==='hear'){
-    studioClear(); go.disabled=true;
-    const finish=()=>{ studioSayCorrect(); studioLater(()=>studioStep(3), 2800); };
-    const a=new Audio(studio.url); let moved=false;
-    const once=()=>{ if(moved) return; moved=true; studioLater(finish, 400); };
-    a.onended=once; a.onerror=once; a.play().catch(once); studioLater(once, 4500);
-    return;
+  const at={start:-1, listen:0, say:1, compare:1, reward:2}[key];
+  document.getElementById('stSteps').innerHTML = ['👂','🎤','⭐'].map((ic,i)=>`<i class="${i<at?'done':i===at?'on':''}">${ic}</i>`).join('');
+  studioSide('');
+  if(key==='start'){ studioText('اضغط هنا'); studioButton('▶','ابدأ',true); }
+  if(key==='listen'){
+    studioText('اسمع 👂'); studioButton('👂','اسمع',false);
+    studioSay([['اسمع','ar-SA'], ...studioCorrectLines(), [l.letter+'.','en-US']], ()=>studioStep(2));
   }
-  closeStudio();
+  if(key==='say'){
+    studioText('دورك! اضغط وقل '+'\u2066'+l.letter+'\u2069');
+    studioButton('🎤','سجّل صوتك',true);
+    studioSide('🔊<small>أعد الصوت</small>');
+    studioSay([['دورك. اضغط وقل','ar-SA'],[l.letter+'.','en-US']]);
+  }
+  if(key==='compare'){
+    studioText('هذا صوتك 🎧'); studioButton('👂','اسمع صوتك',false);
+    studioSay([['هذا صوتك','ar-SA']], ()=>studioPlayMine(()=>{
+      studioText('وهذا الصوت الصحيح');
+      studioSay([['وهذا الصوت الصحيح','ar-SA'], ...studioCorrectLines()], ()=>{
+        studioText('أحسنت! اضغط هنا'); studioButton('✅','التالي',true); studioSide('🔁<small>حاول مرة</small>');
+      });
+    }));
+  }
+  if(key==='reward'){
+    if(studio.inst) studio.inst.setLit(studioPracticed());
+    studioText(studio.recorded ? 'أحسنت! أخذت بلّورة 💎' : 'أحسنت! نكمل');
+    studioButton('➡️','أكمل',true);
+    if(studio.recorded){ playChime(); document.getElementById('stEmoji').textContent='💎'; }
+    studioSay([['أحسنت. اضغط لتكمل','ar-SA']]);
+  }
+}
+function studioPlayMine(done){
+  const token=studio.token, a=studio.audio; let moved=false;
+  const once=()=>{ if(moved||token!==studio.token) return; moved=true; studioLater(done, 400); };
+  a.onended=once; a.onerror=once; a.muted=false; a.src=studio.url;
+  const p=a.play(); if(p) p.catch(once);
+  studioLater(once, 4500);
+}
+/* لمس البطاقة يعيد الصوت في دور الطفل */
+function studioRepeat(){
+  if(STUDIO_STEPS[studio.step]!=='say' || studio.rec || document.getElementById('stGo').disabled) return;
+  studioClear(); studioSay(studioCorrectLines());
+}
+/* أول لمسة تفتح الصوت في آيفون: بدونها لا يُسمع شيء تلقائياً */
+function studioUnlockAudio(){
+  studio.audio = studio.audio || new Audio();
+  studio.audio.muted=true;
+  studio.audio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+  const p=studio.audio.play(); if(p) p.catch(()=>{});
+  if('speechSynthesis' in window) window.speechSynthesis.resume();
+}
+function studioAct(){
+  const key=STUDIO_STEPS[studio.step];
+  if(key==='start'){ studioUnlockAudio(); studioStep(1); return; }
+  if(key==='say'){ studioRecord(); return; }
+  if(key==='compare'){ studioStep(4); return; }
+  if(key==='reward'){ closeStudio(); }
 }
 function studioAlt(){
   const key=STUDIO_STEPS[studio.step];
-  if(key==='say'){ studioStep(3); return; }
-  if(key==='hear'){ studioStep(1); }
+  if(key==='say'){ if(studio.micFailed){ studioStep(4); return; } studioRepeat(); return; }
+  if(key==='compare'){ studioStep(2); }
 }
-function studioTap(id){
-  const want={listen:'screen', say:'mic', hear:'headphones'}[STUDIO_STEPS[studio.step]];
-  if(id===want && !document.getElementById('stGo').disabled) studioAct();
+function studioMicFail(text){
+  studio.micFailed=true; studioText(text); studioButton('🎤','سجّل صوتك',true);
+  studioSide('⏭<small>تخطَّ</small>');
 }
 /* التسجيل يبقى في ذاكرة الجهاز فقط ولا يُرفع لأي مكان */
 async function studioRecord(){
-  const go=document.getElementById('stGo'), hint=document.getElementById('stHint');
+  const go=document.getElementById('stGo');
   if(studio.rec && studio.rec.state==='recording'){ studio.rec.stop(); return; }
   if(go.disabled) return;
-  if(!navigator.mediaDevices || !window.MediaRecorder){ hint.textContent='التسجيل غير متاح هنا — افتح التطبيق في Safari أو Chrome'; return; }
-  studioClear(); go.disabled=true;
+  if(!navigator.mediaDevices || !window.MediaRecorder){ studioClear(); studioMicFail('المايك لا يعمل هنا'); return; }
+  studioClear(); go.disabled=true; const token=studio.token;
   let stream;
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
-  catch(e){ go.disabled=false; hint.textContent='اسمح باستخدام المايك ليسمعك سبارك 🎤'; return; }
-  if(!studio.inst || STUDIO_STEPS[studio.step]!=='say'){ stream.getTracks().forEach(t=>t.stop()); return; }
+  catch(e){ if(token===studio.token) studioMicFail('اسمح بالمايك، ثم اضغط'); return; }
+  if(token!==studio.token || !studio.inst){ stream.getTracks().forEach(t=>t.stop()); return; }
+  studio.micFailed=false;
   const chunks=[], rec=new MediaRecorder(stream); studio.stream=stream; studio.rec=rec;
   rec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
   rec.onstop=()=>{
     studio.rec=null; stream.getTracks().forEach(t=>t.stop()); studio.stream=null;
-    if(!chunks.length){ studioStep(1); return; }
+    if(!chunks.length){ studioStep(2); return; }
     if(studio.url) URL.revokeObjectURL(studio.url);
     studio.url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'audio/mp4'}));
     studio.recorded=true;
     STATE.speakTries=(STATE.speakTries||0)+1;
     STATE.speakDone=STATE.speakDone||{}; STATE.speakDone[ALPHABET[studio.letter].letter]=1; saveState();
-    studioStep(2);
+    studioStep(3);
   };
-  rec.start(); go.disabled=false; go.classList.add('rec'); go.textContent='⏹ خلصت';
-  studioLater(()=>{ if(rec.state==='recording') rec.stop(); }, 3500);
+  rec.start(); go.disabled=false; go.textContent='⏹'; go.classList.add('rec');
+  document.getElementById('stHand').style.display='none'; studioSide('');
+  studioText('تكلّم الآن… 🔴');
+  studioLater(()=>{ if(rec.state==='recording') rec.stop(); }, 3000);
 }
 
 /* ============================================================
@@ -4441,7 +4539,11 @@ function openLetter(id){
   playPop();
   noteLetterAttempt(id);
   const letterCode = id.replace('let_','');
-  if(LETTER_LESSON_DATA[letterCode]){ openLetterLesson(letterCode); return; }
+  if(LETTER_LESSON_DATA[letterCode]){
+    openLetterLesson(letterCode);
+    if(!(STATE.speakDone && STATE.speakDone[letterCode])) openStudio(ALPHABET.findIndex(l=>l.letter===letterCode));
+    return;
+  }
   showToast('This letter\'s lesson is coming soon!');
 }
 /* Shared by the lesson engine's tracing canvas (see initLessonTraceCanvas). */
@@ -5688,7 +5790,7 @@ function lessonComplete(){
     }
     checkAchievements();
   };
-  openStudio(ALPHABET.findIndex(l=>l.letter===letter), reward);
+  reward();
 }
 function bumpLettersToday(){
   const today = new Date().toDateString();
