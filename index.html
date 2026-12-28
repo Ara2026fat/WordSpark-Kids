@@ -949,6 +949,7 @@ body.in-studio .spark-banner{display:none;}
       <div class="lesson-caption" id="sbPrompt" style="color:#fff;margin:8px 0 18px;position:relative;z-index:1;">Tap the words in order!</div>
       <div class="sb-slots" id="sbSlots"></div>
       <div class="sb-pool" id="sbPool"></div>
+      <button class="btn3d block" id="sbHearBtn" style="margin-top:18px;" onclick="playBuiltSentence()">🔊 Listen, then build</button>
       <button class="btn3d gold block hidden" id="sbPlayBtn" style="margin-top:18px;" onclick="playBuiltSentence()">🔊 Play My Sentence</button>
       <button class="btn3d ghost block hidden" id="sbNextBtn" style="margin-top:10px;" onclick="nextSentenceProto()">Next Sentence →</button>
     </div>
@@ -1092,7 +1093,7 @@ body.in-studio .spark-banner{display:none;}
       <button class="settings-row" onclick="shareApp()">
         <div class="sr-icon" id="iconShare"></div><div class="sr-body"><div class="sr-title" data-i18n="rowShareTitle">Share with Friends</div></div>
       </button>
-      <button class="settings-row" onclick="contactUs()">
+      <button class="settings-row" id="contactRow" onclick="contactUs()" style="display:none">
         <div class="sr-icon" id="iconContact"></div><div class="sr-body"><div class="sr-title" data-i18n="rowContactTitle">Contact Us</div></div>
       </button>
 
@@ -1182,6 +1183,8 @@ body.in-studio .spark-banner{display:none;}
         <p data-i18n="backupBody2">Your progress is saved as one portable file. Export it any time to keep a copy.</p>
       </div>
       <button class="btn3d gold block" onclick="exportProgress()" data-i18n="exportBtn">📤 Export Progress (JSON)</button>
+      <button class="btn3d block" style="margin-top:10px;" onclick="parentAsk(()=>document.getElementById('importFile').click())" data-i18n="importBtn">📥 Restore from file</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importProgress(this)">
       <div id="backupExportedMsg" class="hidden legal-card" style="margin-top:10px;text-align:center;"><div class="sr-sub" data-i18n="exportedMsg">Saved! Check your downloads.</div></div>
     </div>
 
@@ -1365,13 +1368,23 @@ body.in-studio .spark-banner{display:none;}
       <div class="cert-line" style="margin-top:6px;">WordSpark Kids · with Spark</div>
     </div>
     <div id="certParents" dir="rtl" style="display:none;margin-top:12px;">
-      <button class="btn3d block cert-share" onclick="shareApp()">📤 شارك الإنجاز بالواتساب</button>
+      <button class="btn3d block cert-share" onclick="shareAchievement()">📤 شارك الإنجاز بالواتساب</button>
       <button class="btn3d rose block" style="margin-top:10px;" onclick="closeOverlay('certOverlay'); openPaywall();">🔓 افتح بقية العوالم</button>
     </div>
     <button class="btn3d gold block" style="margin-top:12px;" onclick="closeOverlay('certOverlay')">Yay!</button>
   </div>
 </div>
 
+<div class="overlay" id="parentAskOverlay" style="z-index:300;">
+  <div class="sheet" dir="rtl" style="text-align:center;">
+    <div class="sheet-drag"></div>
+    <h2 style="margin:4px 0;">لولي الأمر</h2>
+    <p style="font-weight:800;margin-top:10px;">للمتابعة أجب: <span id="paQ" dir="ltr" style="display:inline-block;"></span></p>
+    <input id="paInput" class="name-input" inputmode="numeric" maxlength="3" style="text-align:center;margin-top:8px;">
+    <button class="btn3d gold block" style="margin-top:12px;" onclick="parentAskCheck()">متابعة</button>
+    <button style="background:none;margin-top:12px;font-weight:700;text-decoration:underline;" onclick="closeOverlay('parentAskOverlay')">رجوع</button>
+  </div>
+</div>
 <div class="overlay" id="paywallOverlay">
   <div class="sheet" dir="rtl" style="text-align:center;">
     <div class="sheet-drag"></div>
@@ -2826,6 +2839,8 @@ function proceedPastActivation(){
 function closeActivation(){ document.getElementById('activationScreen').classList.add('hidden'); }
 
 /* ولي الأمر: نافذة العوالم المقفلة ← سؤال بسيط ← إدخال الكود */
+const SUPPORT_EMAIL = '';   // بريد الدعم — يُعبَّأ بعد شراء الدومين، ومعه يظهر زر «تواصل معنا»
+document.addEventListener('DOMContentLoaded', ()=>{ if(SUPPORT_EMAIL) document.getElementById('contactRow').style.display=''; });
 const SUBSCRIBE_WHATSAPP = '';   // رقم الاشتراك بصيغة 9665XXXXXXXX — يُعبَّأ قبل الإطلاق
 let paywallAnswer = 0;
 function openPaywall(){
@@ -2844,9 +2859,25 @@ function checkPaywall(){
 function subscribeNow(){
   window.open('https://wa.me/'+SUBSCRIBE_WHATSAPP+'?text='+encodeURIComponent('السلام عليكم، أرغب بالاشتراك في WordSpark Kids'), '_blank');
 }
-function shareApp(){
+function shareAchievement(){
+  parentAsk(()=>{
   const t = 'طفلي أنهى جزيرة الحروف 🎉 جرّبوا WordSpark Kids — جزيرة الحروف مجانية: ' + location.origin + location.pathname;
   window.open('https://wa.me/?text='+encodeURIComponent(t), '_blank');
+  });
+}
+/* بوابة ولي الأمر قبل أي خروج من التطبيق */
+let parentAskNext = null, parentAskAnswer = 0;
+function parentAsk(next){
+  const a = 3+Math.floor(Math.random()*7), b = 3+Math.floor(Math.random()*7);
+  parentAskNext = next; parentAskAnswer = a*b;
+  document.getElementById('paQ').textContent = a+' × '+b+' = ؟';
+  document.getElementById('paInput').value = '';
+  openOverlay('parentAskOverlay');
+}
+function parentAskCheck(){
+  const ok = parseInt(document.getElementById('paInput').value,10) === parentAskAnswer, next = parentAskNext;
+  if(!ok){ playOops(); parentAsk(next); return; }
+  closeOverlay('parentAskOverlay'); parentAskNext = null; if(next) next();
 }
 /* متصفح فيسبوك/إنستقرام الداخلي قد يمنع المايك والتثبيت */
 function showInAppBrowserNote(){
@@ -3046,7 +3077,7 @@ const EN_STRINGS = {
   parentGateBtn:'Enter Parent Dashboard', parentGateWrong:"That's not quite right — try again!",
   parentZoneTitle:'Parent Dashboard', parentLettersTitle:'Completed Letters',
   parentReplayTitle:'Lesson Replay', parentTimeLabel:'Time Learning',
-  exportBtn:'📤 Export Progress (JSON)', resetBtn:'Reset All Progress',
+  exportBtn:'📤 Export Progress (JSON)', importBtn:'📥 Restore from file', resetBtn:'Reset All Progress',
   resetConfirmText:'This deletes all progress permanently. Are you sure?',
   resetCancel:'Cancel', resetConfirm:'Yes, Reset', replayBtn:'Replay',
   achievementsTitle:'Achievements', backupTitle:'Backup & Sync',
@@ -3070,7 +3101,7 @@ const EN_STRINGS = {
   guideValuesTitle:'🕌 Our Values Commitment',
   guideValuesBody:'Every symbol, word, and story is checked so nothing shown to your child conflicts with Islamic values — no exceptions, reviewed continually as the app grows.',
   privacyTitle:'Privacy Policy',
-  privacyBody:"WordSpark Kids is designed with children's privacy as a priority.\n\n\u2022 All learning progress (letters, words, stars, coins, achievements) is stored locally on this device only.\n\u2022 We do not collect names, contact details, or personal information beyond the nickname you choose to enter, which never leaves this device.\n\u2022 No advertising or third-party tracking is used in this app.\n\u2022 The microphone is used only when your child chooses to practise saying a letter or word. The recording stays in memory on this device, is never uploaded, and is discarded afterwards. The camera is never accessed.\n\u2022 If cloud sync is introduced in a future update, it will be opt-in and clearly explained before any data leaves the device.\n\nThis is a draft policy for an in-development product and should be reviewed by a qualified professional before public release.",
+  privacyBody:"WordSpark Kids is designed with children's privacy as a priority.\n\n\u2022 All learning progress (letters, words, stars, coins, achievements) is stored locally on this device only.\n\u2022 We do not collect names, contact details, or personal information beyond the nickname you choose to enter, which stays on this device.\n\u2022 No advertising or third-party tracking is used in this app.\n\u2022 If you enter an activation code, the app sends the code to our activation server (Google Firebase) and registers a random device number with the dates it was used, to limit the number of devices per code. No name or learning progress is sent.\n\u2022 The microphone is used only when your child chooses to practise saying a letter or word. The recording stays in memory on this device, is never uploaded, and is discarded afterwards. The camera is never accessed.\n\u2022 If cloud sync is introduced in a future update, it will be opt-in and clearly explained before any data leaves the device.\n\nThis is a draft policy for an in-development product and should be reviewed by a qualified professional before public release.",
   termsTitle:'Terms of Use',
   termsBody:"By using WordSpark Kids, you agree to use the app for personal, non-commercial, educational purposes.\n\n\u2022 Content, characters (including Spark), illustrations, and design are the property of WordSpark Kids and may not be reproduced without permission.\n\u2022 The app is provided \"as is\" without warranty of any kind while in development.\n\u2022 Parents/guardians are responsible for supervising use by children.\n\u2022 These terms may be updated as the app evolves.\n\nThis is a draft for an in-development product and should be reviewed by a qualified professional before public release.",
   copyrightLine:'\u00A9 WordSpark Kids. All Rights Reserved.'
@@ -3093,7 +3124,7 @@ const AR_STRINGS = {
   parentGateBtn:'الدخول إلى لوحة تحكم الوالدين', parentGateWrong:'الإجابة غير صحيحة — حاول مرة أخرى!',
   parentZoneTitle:'لوحة تحكم الوالدين', parentLettersTitle:'الحروف المكتملة',
   parentReplayTitle:'إعادة تشغيل الدروس', parentTimeLabel:'وقت التعلم',
-  exportBtn:'📤 تصدير التقدم (JSON)', resetBtn:'إعادة تعيين كل التقدم',
+  exportBtn:'📤 تصدير التقدم (JSON)', importBtn:'📥 استعادة من ملف', resetBtn:'إعادة تعيين كل التقدم',
   resetConfirmText:'سيؤدي هذا إلى حذف كل التقدم نهائيًا. هل أنت متأكد؟',
   resetCancel:'إلغاء', resetConfirm:'نعم، إعادة التعيين', replayBtn:'إعادة التشغيل',
   achievementsTitle:'الإنجازات', backupTitle:'النسخ الاحتياطي والمزامنة',
@@ -3117,7 +3148,7 @@ const AR_STRINGS = {
   guideValuesTitle:'🕌 التزامنا القيمي',
   guideValuesBody:'كل رمز وكلمة وقصة تُفحَص بعناية حتى لا يُعرَض لطفلك أي شيء يتعارض مع القيم الإسلامية — بلا استثناء، ومراجعة مستمرة مع نمو التطبيق.',
   privacyTitle:'سياسة الخصوصية',
-  privacyBody:'تم تصميم WordSpark Kids مع إعطاء الأولوية لخصوصية الأطفال.\n\n• يتم تخزين كل تقدم التعلم (الحروف، الكلمات، النجوم، العملات، الإنجازات) محليًا على هذا الجهاز فقط.\n• لا نجمع الأسماء أو بيانات الاتصال أو أي معلومات شخصية بخلاف الاسم المستعار الذي تختاره، والذي لا يغادر هذا الجهاز أبدًا.\n• لا يُستخدم أي إعلانات أو تتبع من جهات خارجية في هذا التطبيق.\n• يُستخدم المايك فقط حين يختار طفلك التدرّب على نطق حرف أو كلمة، ويبقى التسجيل على الجهاز ولا يُرفع لأي مكان ويُحذف بعدها. ولا تُستخدم الكاميرا أبداً.\n• إذا تم تقديم المزامنة السحابية في تحديث مستقبلي، فستكون اختيارية وسيتم شرحها بوضوح قبل مغادرة أي بيانات للجهاز.\n\nهذه مسودة سياسة لمنتج قيد التطوير ويجب مراجعتها من قبل مختص مؤهل قبل الإصدار العلني.',
+  privacyBody:'تم تصميم WordSpark Kids مع إعطاء الأولوية لخصوصية الأطفال.\n\n• يتم تخزين كل تقدم التعلم (الحروف، الكلمات، النجوم، العملات، الإنجازات) محليًا على هذا الجهاز فقط.\n• لا نجمع الأسماء أو بيانات الاتصال أو أي معلومات شخصية بخلاف الاسم المستعار الذي تختاره، والذي لا يغادر هذا الجهاز أبدًا.\n• عند إدخال كود التفعيل يرسل التطبيق الكود إلى خادم التفعيل (Google Firebase)، ويسجّل رقمًا عشوائيًا للجهاز مع تواريخ استخدامه لتحديد عدد الأجهزة لكل كود. لا يُرسل الاسم ولا تقدم الطفل.\n• لا يُستخدم أي إعلانات أو تتبع من جهات خارجية في هذا التطبيق.\n• يُستخدم المايك فقط حين يختار طفلك التدرّب على نطق حرف أو كلمة، ويبقى التسجيل على الجهاز ولا يُرفع لأي مكان ويُحذف بعدها. ولا تُستخدم الكاميرا أبداً.\n• إذا تم تقديم المزامنة السحابية في تحديث مستقبلي، فستكون اختيارية وسيتم شرحها بوضوح قبل مغادرة أي بيانات للجهاز.\n\nهذه مسودة سياسة لمنتج قيد التطوير ويجب مراجعتها من قبل مختص مؤهل قبل الإصدار العلني.',
   termsTitle:'شروط الاستخدام',
   termsBody:'باستخدامك لتطبيق WordSpark Kids، فإنك توافق على استخدام التطبيق لأغراض شخصية وتعليمية غير تجارية.\n\n• المحتوى والشخصيات (بما في ذلك سبارك) والرسومات والتصميم هي ملك لـ WordSpark Kids ولا يجوز نسخها دون إذن.\n• يتم توفير التطبيق "كما هو" دون أي ضمان أثناء مرحلة التطوير.\n• الآباء وأولياء الأمور مسؤولون عن الإشراف على استخدام الأطفال للتطبيق.\n• قد يتم تحديث هذه الشروط مع تطور التطبيق.\n\nهذه مسودة لمنتج قيد التطوير ويجب مراجعتها من قبل مختص مؤهل قبل الإصدار العلني.',
   copyrightLine:'© جميع الحقوق محفوظة لـ WordSpark Kids.'
@@ -3231,8 +3262,8 @@ function rateApp(){
   sparkSay('Thank you for the love! ⭐', 'excited', {duration:2600});
   showToast('Thanks for supporting WordSpark Kids!');
 }
-function shareApp(){
-  playPop();
+function shareApp(){ playPop(); parentAsk(doShareApp); }
+function doShareApp(){
   const shareData = { title:'WordSpark Kids', text:'Come learn English with Spark on WordSpark Kids!', url:location.href };
   if(navigator.share){
     navigator.share(shareData).catch(()=>{});
@@ -3244,7 +3275,7 @@ function shareApp(){
 }
 function contactUs(){
   playPop();
-  window.location.href = 'mailto:support@wordsparkkids.example?subject=WordSpark%20Kids%20Feedback';
+  parentAsk(()=>{ window.location.href = 'mailto:'+SUPPORT_EMAIL+'?subject=WordSpark%20Kids%20Feedback'; });
 }
 function pickSettingsAura(el, key){
   document.querySelectorAll('#settingsAuraGrid .aura-opt').forEach(x=>x.classList.remove('selected'));
@@ -3408,6 +3439,39 @@ function exportProgress(){
     if(msg) msg.classList.remove('hidden');
     showToast('Progress exported!');
   }catch(e){ showToast('Export not available on this device.'); }
+}
+/* الاستعادة: نقبل فقط الحقول المعروفة بنفس نوعها، ولا ننقل الاشتراك من ملف */
+function cleanImported(v){
+  if(typeof v==='string') return v.replace(/[<>"`]/g,'');
+  if(Array.isArray(v)) return v.map(cleanImported);
+  if(v && typeof v==='object') return Object.fromEntries(Object.entries(v).map(([k,x])=>[cleanImported(k),cleanImported(x)]));
+  return v;
+}
+function importProgress(input){
+  const f = input.files && input.files[0]; input.value='';
+  if(!f) return;
+  const bad = ()=>showToast('This file is not a WordSpark backup.');
+  if(f.size > 2e6) return bad();
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const data = JSON.parse(r.result);
+      if(!data || !Array.isArray(data.lettersDone) || typeof data.stars!=='number') return bad();
+      if(!confirm('Replace the progress on this device with the file?')) return;
+      const def = defaultState(), next = Object.assign({}, STATE);
+      const extra = ['speakDone','speakTries','lessonStars','scenesSeen'];
+      const kind = v => Array.isArray(v) ? 'array' : v===null ? 'null' : typeof v;
+      Object.keys(data).forEach(k=>{
+        if(k==='activation') return;
+        if(k in def ? (def[k]===null || kind(def[k])===kind(data[k])) : extra.includes(k)) next[k]=cleanImported(data[k]);
+      });
+      next.settings = Object.assign({}, def.settings, next.settings);
+      next.name = String(next.name||'').slice(0,24);
+      localStorage.setItem(STORE_KEY, JSON.stringify(next));
+      STATE = next; location.reload();
+    }catch(e){ bad(); }
+  };
+  r.readAsText(f);
 }
 function confirmResetProgress(){ document.getElementById('parentResetConfirm').classList.remove('hidden'); }
 function doResetProgress(){
@@ -6230,6 +6294,25 @@ const ACTION_SENTENCES = {
   Play:'I love to play.', Walk:'I can walk.', Drink:'I drink water.', Read:'I like to read.',
   Sit:'I will sit down.', Draw:'I love to draw.'
 };
+/* جمل مثال صحيحة لكل فئة (أداة التعريف والجمع وغير المعدود) */
+const QUESTION_SENTENCES = {What:'What is this?',Who:'Who is that?',Where:'Where is my book?',When:'When do we eat?',Why:'Why are you happy?',How:'How are you?','How Many':'How many apples?','How Much':'How much is it?'};
+const OPPOSITE_SENTENCES = {Big:'It is big.',Small:'It is small.',Hot:'It is hot.',Cold:'It is cold.',Fast:'It is fast.',Slow:'It is slow.',Up:'Look up.',Down:'Look down.',Open:'The door is open.',Closed:'The door is closed.'};
+function catSentence(key, en){
+  const w = en.toLowerCase(), a = (/^[aeiou]/.test(w)?'an ':'a ')+w;
+  if(key==='numbers') return 'This is number '+w+'.';
+  if(key==='colors') return 'The color is '+w+'.';
+  if(key==='feelings') return 'I am '+w+'.';
+  if(key==='venus') return 'It is '+w+'.';
+  if(key==='jupiter') return 'I like '+w+'.';
+  if(key==='family') return 'This is my '+w+'.';
+  if(key==='body') return ['eyes','ears','hands','teeth','feet','arms'].includes(w) ? 'These are my '+w+'.' : 'This is my '+w+'.';
+  if(key==='saturn') return QUESTION_SENTENCES[en] || en+'?';
+  if(key==='opposites') return OPPOSITE_SENTENCES[en] || 'It is '+w+'.';
+  if(['grapes','scissors'].includes(w)) return 'These are '+w+'.';
+  if(['bread','rice','cheese','chicken'].includes(w) || (key==='neptune' && w==='fish')) return 'This is '+w+'.';
+  if(['sky','ocean','sun','moon','kitchen','bathroom','living room','bedroom'].includes(w)) return 'This is the '+w+'.';
+  return 'This is '+a+'.';
+}
 function openCatWord(id){
   playPop();
   resetWordOverlayDefaults();
@@ -6239,7 +6322,7 @@ function openCatWord(id){
   document.getElementById('wdWord').textContent = activeCatWord.en;
   const sentence = (activeCat.key==='actions' && ACTION_SENTENCES[activeCatWord.en])
     ? ACTION_SENTENCES[activeCatWord.en]
-    : 'This is a '+activeCatWord.en.toLowerCase()+'.';
+    : catSentence(activeCat.key, activeCatWord.en);
   document.getElementById('wdSentence').textContent = '"'+sentence+'"';
   setSpeakTarget(activeCatWord.en);
   openOverlay('wordOverlay');
@@ -6447,6 +6530,8 @@ function renderSentenceProto(){
   document.getElementById('sbPlayBtn').classList.add('hidden');
   document.getElementById('sbNextBtn').classList.add('hidden');
   renderSlots(); renderPool();
+  const hear = document.getElementById('sbHearBtn'); hear.classList.remove('hidden');
+  setTimeout(()=>{ if(document.getElementById('screenSentenceProto').offsetParent) playBuiltSentence(); }, 450);
 }
 function renderSlots(){
   const data = SENTENCE_LEVELS[sbState.level][sbState.idx];
