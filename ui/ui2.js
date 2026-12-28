@@ -144,15 +144,83 @@
     }
   };
 
+  /* ---------- inside the other islands: words / games tabs ---------- */
+  const views={};                       /* per island: {tab, page} */
+  function buildIsland(cfg){
+    const screen=$(cfg.screen), grid=$(cfg.grid), acts=$(cfg.acts);
+    const cards=[...grid.querySelectorAll('.word-card')]; if(!cards.length) return;
+    screen.classList.add('u-island');
+    const view = views[cfg.key] || (views[cfg.key]={tab:'words', page:null});
+    const done = cards.map((c,i)=>cfg.learned.includes(cfg.items[i].id));
+    cards.forEach((c,i)=>c.classList.toggle('learned', done[i]));
+    const n=done.indexOf(false); if(n>=0) cards[n].classList.add('next');
+
+    const track=el('div','u-pager');
+    for(let i=0;i<cards.length;i+=6){ const d=el('div','u-page words-page'); cards.slice(i,i+6).forEach(c=>d.appendChild(c)); track.appendChild(d); }
+    grid.className='u-words'; grid.innerHTML=''; grid.appendChild(track);
+    grid.style.setProperty('--card', Math.max(104, Math.min(158, Math.floor((window.innerHeight-(window.innerHeight<=700?410:540))/2)))+'px');
+
+    let ui=screen.querySelector('.u-ui');
+    if(!ui){
+      ui={tabs:el('div','u-tabs u-ui'), dots:el('div','u-dots'), note:el('p','u-note'), cta:el('button','u-cta')};
+      ui.tabs.setAttribute('role','tablist'); ui.cta.type='button';
+      grid.before(ui.tabs); grid.after(ui.dots); acts.before(ui.note); acts.after(ui.cta);
+      ui.tabs._ui=ui;
+    } else ui=ui._ui;
+    const {tabs,dots,note,cta}=ui;
+
+    const paint=()=>{
+      const games=view.tab==='games';
+      grid.hidden=dots.hidden=games; acts.hidden=note.hidden=!games;
+      [...tabs.children].forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===view.tab));
+      const left=done.filter(x=>!x).length;
+      note.textContent = acts.querySelector('.activity-btn:not(.locked)') ? 'Pick a game' : 'Learn '+left+' more '+(left===1?'word':'words')+' to open the games';
+      const toGames = !games && n<0;
+      const label = n>=0 ? 'Learn: '+cfg.items[n].en : (games ? 'See the words' : 'Play the games');
+      cta.innerHTML=PLAY+'<span></span>'; cta.lastChild.textContent=label;
+      cta.onclick=()=>{ playPop(); if(n>=0){ view.tab='words'; paint(); cfg.open(cfg.items[n].id); } else { view.tab=toGames?'games':'words'; paint(); } };
+      if(!games) requestAnimationFrame(()=>pg.go(view.page, true));
+    };
+    tabs.innerHTML='';
+    [['words','Words '+done.filter(Boolean).length+'/'+cards.length],['games','Games']].forEach(([id,label])=>{
+      const b=el('button','',label); b.type='button'; b.dataset.tab=id; b.setAttribute('role','tab');
+      b.onclick=()=>{ playPop(); view.tab=id; paint(); }; tabs.appendChild(b);
+    });
+    const start = n>=0 ? Math.floor(n/6) : 0;
+    const count=Math.ceil(cards.length/6);
+    const got=done.filter(Boolean).length;
+    if(view.page===null || got!==view.got){ view.page=start; view.got=got; }
+    const pg=pager(track,dots,count,i=>{ view.page=i; },view.page);
+    paint();
+  }
+  function buildWords(){
+    const screen=$('screenWords');
+    let hero=screen.querySelector('.u-words-hero');
+    if(!hero){ hero=el('div','hero-island u-words-hero'); screen.querySelector('.subnav').after(hero); }
+    setHeroIsland(hero,'words',STATE.wordsDone.length/12);
+    buildIsland({screen:'screenWords',grid:'wordsGrid',acts:'wordsActivities',key:'words',items:WORDS,learned:STATE.wordsDone,open:id=>openWord(id)});
+  }
+  function buildCat(){
+    if(!activeCat) return;
+    buildIsland({screen:'screenCategoryDetail',grid:'catWordsGrid',acts:'catActivities',key:activeCat.key,items:catItems(activeCat),learned:STATE.catProgress[activeCat.key]||[],open:id=>openCatWord(id)});
+  }
+  const baseWords=window.renderWords;
+  window.renderWords=function(){ baseWords.apply(this,arguments); buildWords(); };
+  const baseCat=window.renderCatDetail;
+  window.renderCatDetail=function(){ baseCat.apply(this,arguments); buildCat(); };
+  const baseOpenCat=window.openCategory;
+  window.openCategory=function(key){ delete views[key]; return baseOpenCat.apply(this,arguments); };
+
   const baseShow=window.showScreen;
   window.showScreen=function(id){
     const wasLesson=document.body.classList.contains('in-lesson');
     baseShow.apply(this,arguments); syncBody();
     if(wasLesson && id!=='screenLetterLesson') $('sparkBanner').classList.remove('show');
     if(id==='screenAlphabet' && letterPager) requestAnimationFrame(()=>window.renderAlphabet());
+    if(id==='screenWords'){ delete views.words; window.renderWords(); }
   };
 
   let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(document.body.classList.contains('on-map')) window.renderMap(); },200); });
   syncBody();
-  window.renderAlphabet(); window.renderMap();
+  window.renderAlphabet(); window.renderWords(); window.renderMap();
 })();

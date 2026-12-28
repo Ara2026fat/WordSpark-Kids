@@ -161,3 +161,43 @@ body.v2:not(.in-lesson) .spark-banner.show{opacity:1;visibility:visible;transfor
   body.v2 .u-page.letters-page{grid-auto-rows:48px;gap:8px}
   .u-row{margin:2px 0 10px}.u-row .u-soft{min-height:44px}
 }
+
+/* ---------- inside every other island (words + categories + planets) ---------- */
+body.v2 .u-island{max-width:520px;padding:0 16px calc(20px + var(--safe-bottom))}
+body.v2 .u-island .world-hero,body.v2 .u-island .subnav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;background:none;box-shadow:none;padding:0;margin:0;border-radius:0;overflow:visible;gap:0}
+body.v2 .u-island .world-hero::before,body.v2 .u-island .world-hero p{display:none}
+body.v2 .u-island .world-hero .hero-back,body.v2 .u-island .subnav .icon-btn{position:static;grid-area:1/1;width:48px;height:48px;background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+body.v2 .u-island .subnav .icon-btn svg path{stroke:#fff}
+body.v2 .u-island .world-hero h1,body.v2 .u-island .subnav h1{grid-area:1/2;font-size:23px;line-height:1.2;text-shadow:none;margin:0;color:#fff}
+body.v2 .u-island .hero-island.art{grid-area:2/1/3/4;height:clamp(84px,21dvh,190px);width:auto;margin:4px 0 0;position:relative;border:0;background:none!important;box-shadow:none;overflow:visible}
+body.v2 .u-island .u-words-hero.art{display:block;margin:4px 0 0}
+body.v2 .u-island .hero-island.art::after{content:'';position:absolute;left:50%;bottom:0;width:240px;height:36px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(79,224,200,.45),transparent);z-index:-1}
+body.v2 .u-island .hero-island-img{height:100%;width:auto;display:block;margin:0 auto;animation:u-float 4s ease-in-out infinite;filter:drop-shadow(0 16px 14px rgba(0,0,0,.4))}
+body.v2 .u-island .progress-track{height:12px;background:rgba(255,255,255,.14);margin:10px 0 8px;box-shadow:none}
+body.v2 .u-island .progress-fill{background:linear-gradient(90deg,var(--mint-d),var(--mint))}
+body.v2 .u-island .section-title{display:none}
+.u-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:22px;background:rgba(255,255,255,.08);margin-bottom:10px}
+.u-tabs button{min-height:44px;border:0;border-radius:18px;background:none;color:var(--pale);font:700 15px 'Baloo 2',sans-serif;cursor:pointer}
+.u-tabs button[aria-selected="true"]{background:var(--mint);color:#08302A}
+body.v2 .u-island .u-words{display:flex;gap:0}
+body.v2 .u-page.words-page{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--card);gap:10px;align-content:start;padding:3px 4px 8px}
+body.v2 .u-page.words-page .word-card{position:relative;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border:0;border-radius:24px;color:#241A45;background:linear-gradient(180deg,#fff,#EFEBFF);box-shadow:0 5px 0 #B9B0E6,0 8px 14px rgba(0,0,0,.25)}
+body.v2 .u-page.words-page .word-card .pic{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin:0;font-size:clamp(34px,7dvh,60px)}
+body.v2 .u-page.words-page .word-card .pic .wimg{width:auto;height:auto;max-width:88%;max-height:100%}
+body.v2 .u-page.words-page .word-card .w-en{font-size:16px;line-height:1.1;overflow-wrap:anywhere}
+body.v2 .u-page.words-page .word-card.learned{background:linear-gradient(180deg,#E3FFF8,#C5F7EB);box-shadow:0 0 0 2px var(--mint),0 5px 0 var(--mint-d),0 8px 14px rgba(0,0,0,.25)}
+body.v2 .u-page.words-page .word-card.next{box-shadow:0 0 0 3px var(--sun),0 5px 0 3px var(--sun-d),0 0 22px rgba(255,209,102,.55)}
+body.v2 .u-island .activity-row{margin:0 0 14px;gap:12px}
+body.v2 .u-island .activity-btn{min-height:clamp(70px,11dvh,98px);border:0;border-radius:22px;justify-content:center;background:linear-gradient(180deg,#fff,#EFEBFF);box-shadow:0 5px 0 #B9B0E6,0 8px 14px rgba(0,0,0,.25)}
+body.v2 .u-island .activity-btn.locked{opacity:1;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+body.v2 .u-island .activity-btn.locked .act-label{color:var(--pale)}
+body.v2 .u-island .activity-btn.locked .act-icon{opacity:.45}
+.u-note{color:var(--pale);font-weight:600;font-size:14.5px;text-align:center;margin:0 0 10px}
+body.v2 .u-island [hidden]{display:none!important}
+@media (max-height:700px){
+  body.v2 .u-island .hero-island.art{height:76px;margin:0}
+  body.v2 .u-island .progress-track{height:8px;margin:6px 0}
+  .u-tabs{margin-bottom:6px}.u-tabs button{min-height:40px}
+}
+body.v2 .u-island .world-hero .hero-island.art .hero-island-img{height:100%}
+@media (max-height:700px){body.v2 .u-island .activity-btn{min-height:60px}body.v2 .u-island .activity-row{gap:8px;margin-bottom:10px}}
