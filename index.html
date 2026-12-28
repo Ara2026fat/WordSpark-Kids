@@ -1096,8 +1096,8 @@ body.in-studio .spark-banner{display:none;}
         <div class="sr-icon" id="iconContact"></div><div class="sr-body"><div class="sr-title" data-i18n="rowContactTitle">Contact Us</div></div>
       </button>
 
-      <!-- DEV MODE ROW — remove this whole <button> block before public launch -->
-      <button class="settings-row" onclick="setDevMode(!DEV_MODE)" style="margin-top:16px;opacity:.85;">
+      <!-- DEV MODE ROW — hidden from users; shown only while developer mode is on, to turn it off -->
+      <button class="settings-row" id="devModeRow" onclick="setDevMode(!DEV_MODE)" style="display:none;margin-top:16px;opacity:.85;">
         <div class="sr-icon">🛠️</div><div class="sr-body"><div class="sr-title" id="devModeToggleBtn">Developer Mode: OFF</div></div>
       </button>
     </div>
@@ -1301,9 +1301,9 @@ body.in-studio .spark-banner{display:none;}
       <button class="btn3d gold" onclick="speakCurrent(0.55)">Slow</button>
     </div>
     <div style="display:flex;gap:10px;margin-top:16px;">
-      <button class="btn3d block" style="--btn-bg:var(--abc-1);--btn-shadow:var(--abc-2)" onclick="markWordDone()">I Know It!</button>
+      <button class="btn3d block" id="wdKnowBtn" style="--btn-bg:var(--abc-1);--btn-shadow:var(--abc-2)" onclick="markWordDone()">I Know It!</button>
     </div>
-    <button class="btn3d rose block" style="margin-top:10px;" onclick="startSingleWordQuiz()">Play Mini Game</button>
+    <button class="btn3d rose block" id="wdGameBtn" style="margin-top:10px;" onclick="startSingleWordQuiz()">Play Mini Game</button>
     <button class="btn3d ghost block" id="wdSayLabBtn" style="margin-top:10px;" onclick="openSpeakLabForCurrentWord()">🎤 Practise saying it</button>
   </div>
 </div>
@@ -2097,7 +2097,7 @@ const LETTER_LESSON_DATA = {
     {en:'X-ray',emoji:'🩻',sentence:'The doctor takes an x-ray.'},
     {en:'Box',emoji:'📦',sentence:'The toy is in the box.'},
     {en:'Fox',emoji:'🦊',sentence:'The fox runs fast.'},
-    {en:'Box',emoji:'📦',sentence:'I put my toys in a box.'}]},
+    {en:'Taxi',emoji:'🚕',sentence:'We ride in a taxi.'}]},
   Y:{letter:'Y',lower:'y',phonicsText:'Yuh',vocab:[
     {en:'Yo-yo',emoji:'🪀',sentence:'I play with my yo-yo.'},
     {en:'Yellow',emoji:'🟡',sentence:'The banana is yellow.'},
@@ -2204,6 +2204,7 @@ function setDevMode(on){
   localStorage.setItem('wordsparkDevMode_v1', on ? '1' : '0');
   const btn = document.getElementById('devModeToggleBtn');
   if(btn) btn.textContent = on ? 'Developer Mode: ON' : 'Developer Mode: OFF';
+  document.getElementById('devModeRow').style.display = on ? '' : 'none';
   renderMap();
   renderAlphabet();
   renderWords();
@@ -2873,6 +2874,7 @@ function initAfterActivation(){
   if(DEV_MODE){
     const btn = document.getElementById('devModeToggleBtn');
     if(btn) btn.textContent = 'Developer Mode: ON';
+    document.getElementById('devModeRow').style.display = '';
   }
   applyLanguage(STATE.settings.language || 'en');
   startTimeTracking();
@@ -5234,6 +5236,11 @@ function wireDragChips(){
     chip.onpointerdown = e=>{
       e.preventDefault();
       const rect = chip.getBoundingClientRect();
+      /* The sheet is transformed, so a fixed child would be positioned against it: drag from <body>. */
+      const slot = document.createElement('span');
+      slot.style.cssText = 'display:inline-block;width:'+rect.width+'px;height:'+rect.height+'px';
+      chip.replaceWith(slot);
+      document.body.appendChild(chip);
       chip.classList.add('dragging');
       chip.style.left = rect.left+'px'; chip.style.top = rect.top+'px'; chip.style.width = rect.width+'px';
       const LIFT_Y = 44; // ترفع الكلمة فوق الإصبع لتبقى مرئية من اللحظة الأولى، لا مخفية تحته
@@ -5273,6 +5280,7 @@ function wireDragChips(){
         if(hoverTarget) hoverTarget.classList.remove('drag-hover');
         chip.classList.remove('dragging');
         chip.style.position=''; chip.style.left=''; chip.style.top=''; chip.style.width='';
+        if(slot.isConnected) slot.replaceWith(chip); else chip.remove();
       }
       function up(ev){
         if(ended) return; ended = true;
@@ -5732,9 +5740,9 @@ function openLessonVocab(i){
   setSpeakTarget(v.en+'. '+v.sentence);
   openOverlay('wordOverlay');
   setTimeout(()=>speak(v.en,1), 150);
-  const btns = document.querySelectorAll('#wordOverlay .btn3d');
-  btns[0].textContent = 'I Said It!';
-  btns[0].onclick = ()=>{
+  const knowBtn = document.getElementById('wdKnowBtn');
+  knowBtn.textContent = 'I Said It!';
+  knowBtn.onclick = ()=>{
     playChime();
     lessonState.vocabPracticed.add(v.en);
     closeOverlay('wordOverlay');
@@ -5742,7 +5750,7 @@ function openLessonVocab(i){
     showLessonContinue('Continue', lessonState.vocabPracticed.size >= d.vocab.length);
     sparkSay(pick(PRACTICE_PRAISE), pick(['happy','proud','wink','laugh']), {speak:false, duration:1300});
   };
-  btns[1].style.display = 'none';
+  document.getElementById('wdGameBtn').style.display = 'none';
 }
 function renderQuizStepForLesson(){
   document.getElementById('lessonStepContent').innerHTML =
@@ -5822,9 +5830,9 @@ function renderWords(){
   renderActivityButtons('words', WORDS, 'wordsActivities');
 }
 function resetWordOverlayDefaults(){
-  const btns = document.querySelectorAll('#wordOverlay .btn3d');
-  btns[0].textContent = 'I Know It!'; btns[0].onclick = markWordDone;
-  btns[1].style.display = ''; btns[1].textContent = 'Play Mini Game'; btns[1].onclick = startSingleWordQuiz;
+  const knowBtn = document.getElementById('wdKnowBtn'), gameBtn = document.getElementById('wdGameBtn');
+  knowBtn.textContent = 'I Know It!'; knowBtn.onclick = markWordDone;
+  gameBtn.style.display = ''; gameBtn.textContent = 'Play Mini Game'; gameBtn.onclick = startSingleWordQuiz;
 }
 function openWord(id){
   playPop();
@@ -6216,8 +6224,8 @@ function openCatWord(id){
   if(activeCat.key==='animals' && ANIMAL_SOUNDS[activeCatWord.en]){
     setTimeout(()=>speakAnimalSound(ANIMAL_SOUNDS[activeCatWord.en]), 1300);
   }
-  document.querySelectorAll('#wordOverlay .btn3d')[0].onclick = markCatWordDone;
-  document.querySelectorAll('#wordOverlay .btn3d')[1].onclick = ()=>{
+  document.getElementById('wdKnowBtn').onclick = markCatWordDone;
+  document.getElementById('wdGameBtn').onclick = ()=>{
     closeOverlay('wordOverlay');
     runPictureQuiz([activeCatWord], items, ()=>{ playFanfare(); celebrate('Mini Game Complete!','Great pronunciation!',[[ICONS.coin,'+5']]); });
   };
