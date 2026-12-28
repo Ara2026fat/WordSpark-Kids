@@ -1868,7 +1868,7 @@ function applyAura(key){
 const ALPHABET = [
   ['A','Apple','🍎'],['B','Ball','⚽'],['C','Cat','🐱'],['D','Dog','🐶'],
   ['E','Elephant','🐘'],['F','Fish','🐟'],['G','Grapes','🍇'],['H','Hat','🧢'],
-  ['I','Ice Cream','🍦'],['J','Juice','🧃'],['K','Kite','🪁'],['L','Lion','🦁'],
+  ['I','Igloo','🧊'],['J','Juice','🧃'],['K','Kite','🪁'],['L','Lion','🦁'],
   ['M','Moon','🌙'],['N','Nest','🪹'],['O','Orange','🍊'],['P','Pen','🖊️'],
   ['Q','Queen','👸'],['R','Rocket','🚀'],['S','Sun','☀️'],['T','Tiger','🐯'],
   ['U','Umbrella','☂️'],['V','Volcano','🌋'],['W','Watermelon','🍉'],
@@ -5650,7 +5650,7 @@ function playFormation(first){
 let lessonTraceCtx, lessonDrawing=false;
 function renderTraceStep(){
   document.getElementById('lessonStepContent').innerHTML =
-    `<div class="lesson-caption">Now trace the letter yourself!</div>
+    `<div class="lesson-caption">Now trace the BIG letter!</div>
      <div class="trace-wrap"><canvas id="lessonTraceCanvas" width="400" height="200"></canvas><div class="trace-hint">Use your finger to trace ${lessonState.letter}</div></div>
      <div style="display:flex;gap:10px;margin-top:10px;width:100%;">
        <button class="btn3d ghost block" onclick="clearLessonTrace()">Clear</button>
@@ -5793,7 +5793,13 @@ function lessonComplete(stars){
   STATE.letterLessonsDone = STATE.letterLessonsDone || [];
   if(!STATE.letterLessonsDone.includes(letter)) STATE.letterLessonsDone.push(letter);
   if(isNewLetter) bumpLettersToday();
-  grantReward(40, 10, stars);
+  /* إعادة الدرس لا تكدّس النقاط: XP والعملات أول مرة فقط، والنجوم عند تحسّن الإجابات فقط */
+  STATE.lessonStars = STATE.lessonStars || {};
+  const best = STATE.lessonStars[letter] ?? (isNewLetter ? 0 : 3);
+  STATE.lessonStars[letter] = Math.max(best, stars);
+  stars = Math.max(0, stars - best);
+  const coins = isNewLetter ? 10 : 0;
+  grantReward(isNewLetter ? 40 : 0, coins, stars);
   let justMasteredAlphabet = false;
   if(STATE.lettersDone.length>=26 && !STATE.badges.find(b=>b.id==='world_alphabet')){
     awardBadge('world_alphabet','Alphabet Island Master');
@@ -5810,7 +5816,7 @@ function lessonComplete(stars){
       showCertificate('Alphabet Island — World Complete!', [[ICONS.star,'+5'],[ICONS.coin,'+20']]);
     } else {
       const cLine = pick(LETTER_COMPLETE_LINES);
-      celebrate(cLine[0], cLine[1].replace('{L}', letter), [[ICONS.star,'+'+stars],[ICONS.coin,'+10']]);
+      celebrate(cLine[0], cLine[1].replace('{L}', letter), [[ICONS.star,'+'+stars],[ICONS.coin,'+'+coins]]);
     }
     checkAchievements();
   };
@@ -6602,6 +6608,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 </script>
-<script src="studio/phonics.js?v=1"></script>
+<script src="studio/phonics.js?v=2"></script>
 </body>
 </html>
