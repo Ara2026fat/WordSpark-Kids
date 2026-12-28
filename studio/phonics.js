@@ -35,7 +35,7 @@ function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)
 const vol=()=>(window.STATE_VOL?window.STATE_VOL():1);
 /* Recorded pure sounds win: drop audio/ph/<letter>.mp3 into the repo. Until then a synthetic stand-in plays. */
 const recorded={};
-function probe(c){if(c in recorded)return;recorded[c]=null;fetch('audio/ph/'+c+'.mp3',{method:'HEAD'}).then(r=>{if(r.ok)recorded[c]=new Audio('audio/ph/'+c+'.mp3')}).catch(()=>{})}
+function probe(c){if(c in recorded)return;const p=window.PH_AUDIO&&window.PH_AUDIO[c];recorded[c]=p?new Audio(p):null;fetch('audio/ph/'+c+'.mp3',{method:'HEAD'}).then(r=>{if(r.ok)recorded[c]=new Audio('audio/ph/'+c+'.mp3')}).catch(()=>{})}
 function noise(sec,type,freq,gain,when=0){const c=audio();if(!c)return;const b=c.createBuffer(1,Math.ceil(c.sampleRate*sec),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime+when;s.buffer=b;f.type=type;f.frequency.value=freq;const v=gain*vol();
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.02,sec/4));g.gain.setValueAtTime(v,t+sec*.7);g.gain.linearRampToValueAtTime(0,t+sec);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}

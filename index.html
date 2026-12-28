@@ -1219,6 +1219,7 @@ body.in-studio .spark-banner{display:none;}
         <p style="font-weight:800;color:var(--ink);margin:0;"><span data-i18n="versionPrefix">Version</span> <span id="versionLabel"></span></p>
       </div>
       <p id="aboutCopyright" class="about-copyright"></p>
+      <p class="about-copyright" dir="ltr">Phonics sounds: Phonicademy (phonicademy.com)</p>
     </div>
     <div id="screenPrivacy" class="screen hidden">
       <div class="subnav"><button class="icon-btn" onclick="showScreen('screenSettings')"></button><h1 data-i18n="privacyTitle">Privacy Policy</h1></div>
@@ -5613,7 +5614,7 @@ function renderPhonicsStep(){
 }
 function hearPhonics(){
   playPop();
-  if(window.PhStudio && PhStudio.has(lessonState.letter)) PhStudio.play(lessonState.letter);
+  if(window.PhStudio && window.PH_AUDIO && PH_AUDIO[lessonState.letter.toLowerCase()]) PhStudio.play(lessonState.letter);
   else speak(LETTER_LESSON_DATA[lessonState.letter].phonicsText, 0.85);
   document.getElementById('phonicsExample').classList.remove('hidden');
   showLessonContinue('Continue', true);
@@ -6608,6 +6609,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 </script>
-<script src="studio/phonics.js?v=2"></script>
+<script src="studio/ph-audio.js?v=1"></script>
+<script src="studio/phonics.js?v=3"></script>
 </body>
 </html>
