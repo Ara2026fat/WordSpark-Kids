@@ -1,0 +1,158 @@
+/* Design v2 behaviour: paged home, paged letters, guided lesson. Wraps the app's own renderers. */
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+  document.body.classList.add('v2');
+  const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  function syncBody(){
+    const on = id => { const s=$(id); return !!s && !s.classList.contains('hidden'); };
+    document.body.classList.toggle('on-map', on('screenMap'));
+    document.body.classList.toggle('in-lesson', on('screenLetterLesson'));
+  }
+  /* pager with dots; returns {go(i), index()} */
+  function pager(track, dots, count, onPage, start){
+    let cur = -1;
+    const mark = i => { if(i===cur) return; cur=i; [...dots.children].forEach((d,k)=>d.setAttribute('aria-current', k===i)); onPage && onPage(i); };
+    dots.innerHTML='';
+    for(let i=0;i<count;i++){ const b=el('button'); b.type='button'; b.setAttribute('aria-label','Page '+(i+1)); b.onclick=()=>go(i); dots.appendChild(b); }
+    function go(i, instant){ i=Math.max(0,Math.min(count-1,i)); mark(i); track.scrollTo({left:i*track.clientWidth, behavior:instant?'auto':smooth()}); }
+    track.onscroll = () => { clearTimeout(track._t); track._t=setTimeout(()=>{ if(track.clientWidth) mark(Math.round(track.scrollLeft/track.clientWidth)); },90); };
+    requestAnimationFrame(()=>go(start||0, true)); mark(start||0);
+    return {go, index:()=>cur};
+  }
+
+  /* ---------- home ---------- */
+  const SECTION = n => n.kind==='season' ? 'Seasons' : n.kind==='planet' ? 'Planets' : n.kind==='sentence_gate' ? 'Sentences' : 'Islands';
+  let mapPager = null, mapPage = null, pageOfKey = {};
+
+  function nextLetter(){ return LETTER_ORDER.find(c=>!STATE.lettersDone.includes('let_'+c)); }
+
+  function buildMap(){
+    const wrap=$('mapNodes'); if(!wrap) return;
+    const rows=[...wrap.querySelectorAll('.map-row')]; if(!rows.length) return;
+    wrap.querySelectorAll('.section-banner,.ambient-deco').forEach(n=>n.remove());
+    const pages=[]; pageOfKey={}; let current=null;
+    rows.forEach(row=>{
+      const ww=row.querySelector('.world-wrap'); if(!ww) return;
+      const key=ww.id.replace('world-',''); const i=MAP_WORLDS.findIndex(w=>w.key===key); if(i<0) return;
+      const n=MAP_WORLDS[i], sec=SECTION(n);
+      let pg=pages[pages.length-1];
+      if(!pg || pg.sec!==sec || pg.items.length===4){ pg={sec,items:[]}; pages.push(pg); }
+      pg.items.push(row); pageOfKey[key]=pages.length-1;
+      if(ww.querySelector('.mascot-marker') && current===null) current=i;
+      row.classList.toggle('is-current', !!ww.querySelector('.mascot-marker'));
+      const unlocked=isWorldUnlocked(i), p=worldProgress(n);
+      if(n.kind!=='sentence_gate'){
+        ww.appendChild(el('div','u-sub', !unlocked ? 'Locked' : p.done+' of '+p.total));
+        ww.appendChild(el('div','u-bar', '<i style="width:'+(unlocked&&p.total?Math.round(p.done/p.total*100):0)+'%"></i>'));
+      }
+      row.onclick=e=>{ if(!e.target.closest('button,.mascot-marker')) worldTap(i); };
+    });
+    if(current===null) current=0;
+    const node=MAP_WORLDS[current], currentPage=pageOfKey[node.key]||0;
+
+    const head=el('div','u-head'), prev=el('button','', '‹'), title=el('h2'), next=el('button','','›');
+    prev.type=next.type='button'; prev.setAttribute('aria-label','Previous page'); next.setAttribute('aria-label','Next page');
+    head.append(prev,title,next);
+    const track=el('div','u-pager'); const dots=el('div','u-dots');
+    pages.forEach(pg=>{ const d=el('div','u-page map-page'); pg.items.forEach(r=>d.appendChild(r)); track.appendChild(d); });
+    const letter = node.kind==='alphabet' ? nextLetter() : null;
+    const cta=el('button','u-cta', PLAY+'<span>'+(letter ? 'Continue: letter '+letter.toLowerCase() : 'Continue: '+node.title)+'</span>');
+    cta.type='button';
+    cta.onclick=()=>{ if(letter){ playPop(); openLetter('let_'+letter); } else worldTap(current); };
+    wrap.innerHTML=''; wrap.append(head,track,dots,cta);
+
+    /* tile height follows the screen so one page always fits */
+    wrap.style.setProperty('--tile', Math.max(112, Math.min(216, Math.floor((window.innerHeight-(window.innerHeight<=700?398:430))/2)))+'px');
+
+    const start = mapPage!==null && mapPage<pages.length ? mapPage : currentPage;
+    mapPager=pager(track,dots,pages.length,i=>{ mapPage=i; title.textContent=pages[i].sec; prev.disabled=i===0; next.disabled=i===pages.length-1; }, start);
+    prev.onclick=()=>mapPager.go(mapPager.index()-1); next.onclick=()=>mapPager.go(mapPager.index()+1);
+    document.querySelectorAll('#mapNodes .map-row').forEach(r=>r.classList.remove('offscreen'));
+
+    const hero=document.querySelector('#screenMap .map-hero'), msg=$('welcomeMsg'), sub=hero && hero.querySelector('p');
+    if(hero && msg && sub){
+      if(!msg.parentElement.classList.contains('u-hello')){ const box=el('div','u-hello'); msg.before(box); box.append(msg,sub); }
+      msg.textContent='Hi, '+STATE.name+'!';
+      sub.textContent = node.title+' is waiting for you';
+    }
+  }
+
+  const baseMap=window.renderMap;
+  window.renderMap=function(){ baseMap.apply(this,arguments); buildMap(); };
+  window.scrollToNextWorld=function(){};
+  const baseCelebrate=window.playIslandCelebration;
+  window.playIslandCelebration=function(idx){ const k=MAP_WORLDS[idx].key; mapPage = pageOfKey[k]!=null?pageOfKey[k]:null; return baseCelebrate.apply(this,arguments); };
+  const baseHome=window.goHome;
+  window.goHome=function(){ mapPage=null; return baseHome.apply(this,arguments); };
+
+  const nav=el('nav','u-nav'); nav.setAttribute('aria-label','Main');
+  [['Islands','<path d="M3 19c5-4 13-4 18 0M12 15V8M12 8C9 4 6 6 5 8M12 8c3-4 6-2 7 0"/>',()=>{ mapPage=null; window.renderMap(); },true],
+   ['Rewards','<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',()=>{ renderAchievements(); showScreen('screenAchievements'); }],
+   ['Me','<circle cx="12" cy="8" r="4"/><path d="M4 21c2-7 14-7 16 0"/>',()=>openSettings()]
+  ].forEach(([label,d,go,cur])=>{ const b=el('button','', '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'+label); b.type='button'; if(cur) b.setAttribute('aria-current','page'); b.onclick=()=>{ playPop(); go(); }; nav.appendChild(b); });
+  $('app').appendChild(nav);
+
+  /* ---------- alphabet island ---------- */
+  let letterPager=null;
+  const baseAlpha=window.renderAlphabet;
+  window.renderAlphabet=function(){
+    baseAlpha.apply(this,arguments);
+    const grid=$('alphabetGrid'), tiles=[...grid.querySelectorAll('.letter-tile')]; if(!tiles.length) return;
+    const nl=nextLetter(), nIdx=nl?LETTER_ORDER.indexOf(nl):0;
+    if(nl && tiles[nIdx] && !tiles[nIdx].classList.contains('locked')) tiles[nIdx].classList.add('next');
+    const track=el('div','u-pager');
+    for(let i=0;i<tiles.length;i+=12){ const d=el('div','u-page letters-page'); tiles.slice(i,i+12).forEach(t=>d.appendChild(t)); track.appendChild(d); }
+    grid.className=''; grid.innerHTML=''; grid.appendChild(track);
+
+    let extra=$('uAlphaExtra');
+    if(!extra){
+      extra=el('div'); extra.id='uAlphaExtra';
+      grid.after(extra);
+      const old=$('screenAlphabet').querySelector('.btn3d.violet'); if(old) old.parentElement.classList.add('u-match-wrap');
+    }
+    extra.innerHTML='';
+    const dots=el('div','u-dots'), row=el('div','u-row');
+    const studio=el('button','u-soft','Spark Studio'), match=el('button','u-soft','Matching game');
+    studio.type=match.type='button'; studio.onclick=()=>openStudio(); match.onclick=()=>openMatchGame();
+    row.append(studio,match);
+    const cta=el('button','u-cta', PLAY+'<span>'+(nl?'Learn '+nl.toLowerCase():'Play again')+'</span>'); cta.type='button';
+    cta.onclick=()=> nl ? openLetter('let_'+nl) : openMatchGame();
+    extra.append(dots,row,cta);
+    letterPager=pager(track,dots,Math.ceil(tiles.length/12),null,Math.floor(nIdx/12));
+  };
+
+  /* ---------- letter lesson: Spark's bar carries the instruction ---------- */
+  const baseStep=window.renderLessonStep;
+  window.renderLessonStep=function(){
+    baseStep.apply(this,arguments);
+    const box=$('lessonStepContent'), cap=box.querySelector('.lesson-caption');
+    const d=LETTER_LESSON_DATA[lessonState.letter];
+    if(box.querySelector('.lesson-big-letters')){
+      const v=d.vocab[0];
+      box.appendChild(el('div','u-intro-pic', pic(v)+'<div class="u-word"><b>'+v.en.charAt(0)+'</b>'+v.en.slice(1)+'</div>'));
+    }
+    if(cap){
+      const counter=cap.children.length>0;   /* a live counter stays on the stage */
+      if(!counter) cap.classList.add('u-moved');
+      $('sparkBannerText').textContent=cap.textContent.replace(/\s*\([^)]*\)\s*$/,'').trim();
+      $('sparkBannerFace').innerHTML=sparkMarkup('happy');
+      $('sparkBanner').classList.add('show');
+    }
+  };
+
+  const baseShow=window.showScreen;
+  window.showScreen=function(id){
+    const wasLesson=document.body.classList.contains('in-lesson');
+    baseShow.apply(this,arguments); syncBody();
+    if(wasLesson && id!=='screenLetterLesson') $('sparkBanner').classList.remove('show');
+    if(id==='screenAlphabet' && letterPager) requestAnimationFrame(()=>window.renderAlphabet());
+  };
+
+  let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(document.body.classList.contains('on-map')) window.renderMap(); },200); });
+  syncBody();
+  window.renderAlphabet(); window.renderMap();
+})();
