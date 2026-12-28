@@ -198,3 +198,6 @@ Reference = crop of the splash screen. All three trials drifted from the real si
 **Raw/source art is no longer in `main`** (it was ~175 MB and never used by the app). It lives on the `art-source` branch:
 `art/islands`, `art/raw`, `art/sheets`, `art/objects`, `art/spark-trials`.
 To regenerate or re-cut: `git checkout art-source -- art/islands` (etc.), work, then commit only the final `art/app/*.webp` to `main`.
+
+## Round 12 — Season islands on the square base (2026-12-28)
+- summer/autumn/winter/spring regenerated (nano_banana_pro 2k, refs: island-alphabet + old season island) so all islands share one square platform base. No cone-shaped bases. Cut with cut_island.py.
