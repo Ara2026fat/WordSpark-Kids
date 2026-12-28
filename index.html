@@ -2403,7 +2403,15 @@ let studio = {inst:null, loading:false, letter:0, step:0, url:null, rec:null, st
 function studioPracticed(){ return ALPHABET.map(l=>!!(STATE.speakDone && STATE.speakDone[l.letter])); }
 function studioLitCount(){ return studioPracticed().filter(Boolean).length; }
 function studioRoomId(){ const n=studioLitCount(); return n>=26?'ocean':n>=13?'moon':'voice'; }
-function studioNextLetter(){ const i=ALPHABET.findIndex(l=>STATE.lettersDone.includes(l.id) && !(STATE.speakDone&&STATE.speakDone[l.letter])); if(i>-1) return i; return Math.max(0,STATE.lettersDone.length-1); }
+function studioNextLetter(){
+  const said = c => !!(STATE.speakDone && STATE.speakDone[c]);
+  const c = LETTER_ORDER.find(c=>STATE.lettersDone.includes('let_'+c) && !said(c)) || LETTER_ORDER.find(c=>!said(c)) || LETTER_ORDER[0];
+  return ALPHABET.findIndex(l=>l.letter===c);
+}
+/* المجموعة الأولى (s a t p) لها استوديو الأصوات الجديد */
+window.STATE_VOL = ()=>STATE.settings.soundVolume;
+window.PH_HAS = c => !!(STATE.speakDone && STATE.speakDone[c]);
+window.PH_EARN = c => { STATE.speakDone = STATE.speakDone||{}; STATE.speakDone[c]=1; STATE.speakTries=(STATE.speakTries||0)+1; saveState(); playChime(); };
 function loadStudioEngine(){
   if(window.WSStudio) return Promise.resolve();
   return new Promise((ok,fail)=>{ const sc=document.createElement('script'); sc.src='studio/studio3d.js?v=3'; sc.onload=ok; sc.onerror=()=>{ sc.remove(); fail(new Error('load')); }; document.head.appendChild(sc); });
@@ -2442,6 +2450,12 @@ function studioCorrectLines(){ const l=ALPHABET[studio.letter]; return [[l.lette
 /* زيارة قصيرة لحرف واحد، أول محطة في درسه: يسمع ← يقلّد ← يقارن ← يأخذ البلّورة */
 async function openStudio(letterIdx, done){
   const after = done || null;
+  const chosen = ALPHABET[(typeof letterIdx==='number') ? letterIdx : studioNextLetter()].letter;
+  if(window.PhStudio && PhStudio.has(chosen)){
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    document.getElementById('sparkBanner').classList.remove('show');
+    PhStudio.open(chosen, after); return;
+  }
   if(studio.loading) return; studio.loading=true;
   try{ await loadStudioEngine(); }
   catch(e){ studio.loading=false; if(after) after(); else showToast('Could not open the studio — check your connection'); return; }
@@ -4474,6 +4488,7 @@ function worldTap(i){
      2 = الحرف التالي والذي يليه (يمنع التعثّر التام على حرف صعب)
    غيّر هذا الرقم وحده لضبط الصرامة — لا شيء آخر. */
 const ALPHABET_LOOKAHEAD = 1;   // حرف واحد أمام آخر إنجاز — تدرّج صارم
+const LETTER_ORDER = 'SATPINMDGOCKEURHBFLJVWXYZQ'.split('');   // ترتيب الأصوات (مجموعات phonics)
 const ALPHABET_PATIENCE   = 4;   // عدد المحاولات قبل فتح الحرف التالي رحمةً بالطفل
 
 /* عدّاد المحاولات لكل حرف — يُقاس، لا يُخمَّن */
@@ -4489,25 +4504,24 @@ function noteLetterAttempt(id){
 }
 
 function alphabetUnlockedCount(){
-  /* أعلى حرف أُنجز (بالترتيب) + حرف واحد. الحروف المنجزة تبقى مفتوحة دائماً. */
-  let highest = -1;
-  ALPHABET.forEach((l,i)=>{ if(STATE.lettersDone.includes(l.id)) highest = i; });
-  let count = highest + 1 + ALPHABET_LOOKAHEAD;
-  /* الرحمة المقيسة: إن حاول الطفل الحرف المفتوح ٤ مرّات ولم يُتمّه،
-     نفتح الذي بعده. ليس تخطّياً — الحرف يبقى مفتوحاً ليعود إليه.
-     يفتح حرفاً واحداً إضافياً فقط، فلا يتحوّل إلى قفزة. */
-  const edge = ALPHABET[count - 1];
-  if(edge && letterAttempts(edge.id) >= ALPHABET_PATIENCE) count += 1;
-  return Math.min(ALPHABET.length, count);
+  /* مواضع في LETTER_ORDER: المنجز المتتالي من البداية + حرف واحد. الحروف المنجزة تبقى مفتوحة دائماً. */
+  let done = 0;
+  while(done < 26 && STATE.lettersDone.includes('let_'+LETTER_ORDER[done])) done++;
+  let count = done + ALPHABET_LOOKAHEAD;
+  /* الرحمة المقيسة: إن حاول الطفل الحرف المفتوح ٤ مرّات ولم يُتمّه، نفتح الذي بعده. */
+  const edge = LETTER_ORDER[count - 1];
+  if(edge && letterAttempts('let_'+edge) >= ALPHABET_PATIENCE) count += 1;
+  return Math.min(26, count);
 }
 function isLetterLocked(index){
   if(STATE.lettersDone.includes(ALPHABET[index].id)) return false;
-  return index >= alphabetUnlockedCount();
+  return LETTER_ORDER.indexOf(ALPHABET[index].letter) >= alphabetUnlockedCount();
 }
 
 function renderAlphabet(){
   const g = document.getElementById('alphabetGrid');
-  g.innerHTML = ALPHABET.map((l,i)=>{
+  g.innerHTML = LETTER_ORDER.map(c=>{
+    const i = ALPHABET.findIndex(x=>x.letter===c), l = ALPHABET[i];
     const done   = STATE.lettersDone.includes(l.id);
     const locked = isLetterLocked(i);
     const hasLesson = !!LETTER_LESSON_DATA[l.letter];
@@ -4531,7 +4545,7 @@ function renderAlphabet(){
 function openLetter(id){
   const idx = ALPHABET.findIndex(l=>l.id===id);
   if(idx > -1 && isLetterLocked(idx)){
-    const next = ALPHABET[alphabetUnlockedCount()-1-ALPHABET_LOOKAHEAD+1];
+    const next = ALPHABET.find(l=>l.letter===LETTER_ORDER.find(c=>!STATE.lettersDone.includes('let_'+c)));
     playPop();
     showToast(next
       ? `Finish ${next.letter} first — then this one opens!`
@@ -5599,7 +5613,8 @@ function renderPhonicsStep(){
 }
 function hearPhonics(){
   playPop();
-  speak(LETTER_LESSON_DATA[lessonState.letter].phonicsText, 0.85);
+  if(window.PhStudio && PhStudio.has(lessonState.letter)) PhStudio.play(lessonState.letter);
+  else speak(LETTER_LESSON_DATA[lessonState.letter].phonicsText, 0.85);
   document.getElementById('phonicsExample').classList.remove('hidden');
   showLessonContinue('Continue', true);
 }
@@ -5761,7 +5776,7 @@ function renderQuizStepForLesson(){
 function startLessonQuiz(){
   const d = LETTER_LESSON_DATA[lessonState.letter];
   const items = d.vocab.map((v,i)=>({id:'lv_'+i, en:v.en, emoji:v.emoji}));
-  runQuizEngine(shuffle(items.slice()), items, ()=>{ lessonComplete(); }, 'read');
+  runQuizEngine(shuffle(items.slice()), items, (score,total)=>{ lessonComplete(Math.floor(3*score/total)); }, 'read');
 }
 const LETTER_COMPLETE_LINES = [
   ["Lesson Complete!","You mastered the letter {L}!"],
@@ -5770,14 +5785,15 @@ const LETTER_COMPLETE_LINES = [
   ["Fantastic!","You know the letter {L} so well now!"],
   ["Way to go!","{L} doesn't stand a chance against you!"]
 ];
-function lessonComplete(){
+function lessonComplete(stars){
+  stars = stars||0;   // النجوم بعدد الإجابات الصحيحة من أول محاولة
   const letter = lessonState.letter;
   const isNewLetter = !STATE.lettersDone.includes('let_'+letter);
   if(isNewLetter) STATE.lettersDone.push('let_'+letter);
   STATE.letterLessonsDone = STATE.letterLessonsDone || [];
   if(!STATE.letterLessonsDone.includes(letter)) STATE.letterLessonsDone.push(letter);
   if(isNewLetter) bumpLettersToday();
-  grantReward(40, 10, 3);
+  grantReward(40, 10, stars);
   let justMasteredAlphabet = false;
   if(STATE.lettersDone.length>=26 && !STATE.badges.find(b=>b.id==='world_alphabet')){
     awardBadge('world_alphabet','Alphabet Island Master');
@@ -5794,7 +5810,7 @@ function lessonComplete(){
       showCertificate('Alphabet Island — World Complete!', [[ICONS.star,'+5'],[ICONS.coin,'+20']]);
     } else {
       const cLine = pick(LETTER_COMPLETE_LINES);
-      celebrate(cLine[0], cLine[1].replace('{L}', letter), [[ICONS.star,'+3'],[ICONS.coin,'+10']]);
+      celebrate(cLine[0], cLine[1].replace('{L}', letter), [[ICONS.star,'+'+stars],[ICONS.coin,'+10']]);
     }
     checkAchievements();
   };
@@ -5849,12 +5865,12 @@ function markWordDone(){
   if(!activeWord) return;
   if(!STATE.wordsDone.includes(activeWord.id)){
     STATE.wordsDone.push(activeWord.id);
-    grantReward(10,3,1);
+    grantReward(10,3,0);
     saveState();
     renderWords(); renderHeader(); renderMap();
     closeOverlay('wordOverlay');
     playChime();
-    celebrate(pick(LEARN_TITLES),'You learned "'+activeWord.en+'"',[[ICONS.star,'+1'],[ICONS.coin,'+3']]);
+    celebrate(pick(LEARN_TITLES),'You learned "'+activeWord.en+'"',[[ICONS.coin,'+3']]);
     checkWorldComplete('words');
     checkAchievements();
   } else { closeOverlay('wordOverlay'); }
@@ -6236,13 +6252,13 @@ function markCatWordDone(){
   STATE.catProgress[key] = STATE.catProgress[key]||[];
   if(!STATE.catProgress[key].includes(activeCatWord.id)){
     STATE.catProgress[key].push(activeCatWord.id);
-    grantReward(8,2,1);
+    grantReward(8,2,0);
     saveState();
     renderCatDetail(); renderHeader(); renderMap();
     closeOverlay('wordOverlay');
     resetWordModalHandlers();
     playChime();
-    celebrate(pick(LEARN_TITLES),'"'+activeCatWord.en+'" added to your words!',[[ICONS.star,'+1'],[ICONS.coin,'+2']]);
+    celebrate(pick(LEARN_TITLES),'"'+activeCatWord.en+'" added to your words!',[[ICONS.coin,'+2']]);
     checkWorldComplete(key);
   } else { closeOverlay('wordOverlay'); resetWordModalHandlers(); }
 }
@@ -6586,5 +6602,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 </script>
+<script src="studio/phonics.js?v=1"></script>
 </body>
 </html>
