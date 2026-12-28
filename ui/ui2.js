@@ -211,6 +211,45 @@
   const baseOpenCat=window.openCategory;
   window.openCategory=function(key){ delete views[key]; return baseOpenCat.apply(this,arguments); };
 
+  /* ---------- sentence builder ---------- */
+  const seasonKey = lv => (MAP_WORLDS.find(w=>w.kind==='season' && w.level===lv)||{}).key;
+  function seasonHero(screen, lv, title){
+    screen.classList.add('u-island');
+    const hero=screen.querySelector('.world-hero .hero-island');
+    hero.removeAttribute('style'); hero.classList.add('u-season');
+    setHeroIsland(hero, seasonKey(lv), 1);
+    screen.querySelector('.world-hero h1').textContent=title;
+  }
+  const baseHub=window.renderSentenceHub;
+  window.renderSentenceHub=function(){
+    baseHub.apply(this,arguments);
+    const screen=$('screenSentenceHub'), list=$('sbLevelList');
+    const cards=[...list.querySelectorAll('.sb-level-card')];
+    cards.forEach((c,i)=>{ const art=islandArtHtml(seasonKey(i+1),'island-img'); if(art) c.querySelector('.sb-level-num').innerHTML=art; });
+    let now=cards.findIndex(c=>c.classList.contains('active-now')); const lv=now<0?1:now+1;
+    seasonHero(screen, lv, 'The Star Bridge');
+    let cta=screen.querySelector('.u-cta');
+    if(!cta){ cta=el('button','u-cta'); cta.type='button'; list.after(cta); }
+    cta.innerHTML=PLAY+'<span></span>';
+    cta.lastChild.textContent=(now<0?'Play again: ':'Continue: ')+SEASON_META[lv].name;
+    cta.onclick=()=>{ playPop(); startSentenceProto(lv); };
+  };
+  const baseProto=window.renderSentenceProto;
+  window.renderSentenceProto=function(){
+    baseProto.apply(this,arguments);
+    const screen=$('screenSentenceProto'), prompt=$('sbPrompt'), slots=$('sbSlots');
+    seasonHero(screen, sbState.level, SEASON_META[sbState.level].name);
+    let stage=screen.querySelector('.u-stage');
+    if(!stage){
+      const steps=el('div','u-steps'); stage=el('div','u-stage');
+      prompt.before(steps, stage); stage.append(prompt, slots);
+    }
+    const n=SENTENCE_LEVELS[sbState.level].length, steps=screen.querySelector('.u-steps');
+    steps.setAttribute('aria-label','Sentence '+(sbState.idx+1)+' of '+n);
+    steps.innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<sbState.idx?'done':i===sbState.idx?'now':'')+'"></i>').join('');
+    prompt.textContent='Tap the words in order!';
+  };
+
   const baseShow=window.showScreen;
   window.showScreen=function(id){
     const wasLesson=document.body.classList.contains('in-lesson');
