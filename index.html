@@ -841,7 +841,7 @@ body.in-studio .spark-banner{display:none;}
 @keyframes shoot{0%{opacity:0;transform:translate3d(0,0,0) rotate(28deg)}4%{opacity:1}14%{opacity:0;transform:translate3d(-260px,140px,0) rotate(28deg)}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ambient-deco.art,.ambient-deco.art *,.world.island-art.planet-art .island-img,.sec-bg *{animation:none!important}}
 </style>
-<link rel="stylesheet" href="ui/ui2.css?v=3">
+<link rel="stylesheet" href="ui/ui2.css?v=4">
 </head>
 <body>
 
@@ -951,7 +951,10 @@ body.in-studio .spark-banner{display:none;}
       <div class="sb-slots" id="sbSlots"></div>
       <div class="sb-pool" id="sbPool"></div>
       <button class="btn3d block" id="sbHearBtn" style="margin-top:18px;" onclick="playBuiltSentence()">🔊 Listen, then build</button>
-      <button class="btn3d gold block hidden" id="sbPlayBtn" style="margin-top:18px;" onclick="playBuiltSentence()">🔊 Play My Sentence</button>
+      <div class="sb-say-row">
+        <button class="btn3d gold block hidden" id="sbPlayBtn" style="margin-top:18px;" onclick="playBuiltSentence()">🔊 Play My Sentence</button>
+        <button class="btn3d rose block hidden" id="sbSayBtn" style="margin-top:18px;" onclick="sayBuiltSentence()">🎤 Say it</button>
+      </div>
       <button class="btn3d ghost block hidden" id="sbNextBtn" style="margin-top:10px;" onclick="nextSentenceProto()">Next Sentence →</button>
     </div>
 
@@ -1892,7 +1895,7 @@ const ALPHABET = [
 
 const WORDS = [
   {id:'w_cat', en:'Cat', emoji:'🐱', sentence:'This is a cat.'},
-  {id:'w_dog', en:'Dog', emoji:'🐶', sentence:'My dog is happy.'},
+  {id:'w_dog', en:'Dog', emoji:'🐶', sentence:'The dog is happy.'},
   {id:'w_ball', en:'Ball', emoji:'⚽', sentence:'I like to play with the ball.'},
   {id:'w_car', en:'Car', emoji:'🚗', sentence:'The car is red.'},
   {id:'w_sun', en:'Sun', emoji:'☀️', sentence:'The sun is bright.'},
@@ -2241,6 +2244,7 @@ function defaultState(){
     lettersToday:{date:null, count:0},
     timeSpentSeconds:0,
     sentenceProgress:{},
+    studioWords:{}, studioStars:{}, // Word Studio: word id -> time last practised / first-pick star already given
     mastery:{}, // {word: {correct, wrong, lastSeen, lastResult}} — يُبنى عبر رحلات القياس فقط حالياً (المرحلة الأولى)
     activation:{code:null, expiresAt:null, lastChecked:null}
   };
@@ -2330,11 +2334,38 @@ function openSpeakLab(mode, idx){
   document.getElementById('spkTabW').style.display = hasFullAccess() ? '' : 'none';
   spkRender(); openOverlay('speakLabOverlay');
 }
-function openSpeakLabForCurrentWord(){
-  const i = activeWord ? WORDS.findIndex(w=>w.id===activeWord.id) : 0;
-  closeOverlay('wordOverlay');
-  openSpeakLab('words', Math.max(0,i));
+/* the word card on screen: whichever opener filled #wordOverlay records it here */
+let shownWord = null; // {cat, item, pool, free, reopen}
+function setShownWord(w){
+  shownWord = w;
+  document.getElementById('wdSayLabBtn').style.display = WordStudio.has(w.cat, w.item.en) ? '' : 'none';
 }
+function openSpeakLabForCurrentWord(){
+  if(!shownWord) return;
+  const w = shownWord;
+  closeOverlay('wordOverlay');
+  openWordStudio({cat:w.cat, items:[w.item], pool:w.pool, single:true}, {free:w.free, done:w.reopen});
+}
+/* Word Studio gate and STATE hooks. Same paywall as the islands: only the alphabet is free. */
+function openWordStudio(req, opts){
+  const o = opts || {};
+  if(!o.free && !hasFullAccess()){ openPaywall(); return; }
+  WordStudio.open(Object.assign(req, {practised:STATE.studioWords, done:()=>{ renderHeader(); if(o.done) o.done(); checkAchievements(); }}));
+}
+function studioItem(key, it){ return Object.assign({}, it, {sentence: key==='words' ? it.sentence : exampleSentence(key, it.en)}); }
+function openIslandStudio(key){
+  const items = (key==='words' ? WORDS : catItems(findCat(key))).map(it=>studioItem(key, it));
+  openWordStudio({cat:key, items}, {done:()=>{ if(key==='words') renderWords(); else renderCatDetail(); }});
+}
+function sayBuiltSentence(){
+  if(!hasFullAccess()){ openPaywall(); return; }
+  const data = SENTENCE_LEVELS[sbState.level][sbState.idx];
+  WordStudio.sentence({id:'s'+sbState.level+'_'+sbState.idx, text:builtSentenceText(data)});
+}
+window.WS_PRACTISED = id => { STATE.studioWords[id]=Date.now(); saveState(); };
+window.WS_TRIED = () => { STATE.speakTries=(STATE.speakTries||0)+1; saveState(); };
+/* one star per word, ever, and only for a correct first pick */
+window.WS_STAR = id => { if(STATE.studioStars[id]) return false; STATE.studioStars[id]=1; grantReward(0,0,1); return true; };
 function spkSetMode(m){ spk.mode=m; spk.i=0; spkRender(); }
 function spkStep(d){ const n=spkList().length; spk.i=(spk.i+d+n)%n; spkRender(); }
 function spkResetRec(){
@@ -5819,6 +5850,8 @@ function openLessonVocab(i){
   document.getElementById('wdWord').textContent = v.en;
   document.getElementById('wdSentence').textContent = '"'+v.sentence+'"';
   setSpeakTarget(v.en+'. '+v.sentence);
+  const asItem = x => ({id:'vocab_'+x.en, en:x.en, emoji:x.emoji, img:x.img, sentence:x.sentence});
+  setShownWord({cat:'vocab', item:asItem(v), pool:d.vocab.concat(LETTER_LESSON_DATA[lessonState.letter==='A'?'B':'A'].vocab).map(asItem), free:true, reopen:()=>openLessonVocab(i)});
   openOverlay('wordOverlay');
   setTimeout(()=>speak(v.en,1), 150);
   const knowBtn = document.getElementById('wdKnowBtn');
@@ -5930,6 +5963,7 @@ function openWord(id){
   document.getElementById('wdWord').textContent = activeWord.en;
   document.getElementById('wdSentence').textContent = '"'+activeWord.sentence+'"';
   setSpeakTarget(activeWord.en+'. '+activeWord.sentence);
+  setShownWord({cat:'words', item:activeWord, pool:WORDS, reopen:()=>openWord(id)});
   openOverlay('wordOverlay');
   setTimeout(()=>speak(activeWord.en,1), 150);
 }
@@ -6293,7 +6327,7 @@ function speakAnimalSound(text){
 const ACTION_SENTENCES = {
   Eat:'I like to eat.', Run:'I can run fast.', Jump:'I can jump high.', Sleep:'I sleep at night.',
   Play:'I love to play.', Walk:'I can walk.', Drink:'I drink water.', Read:'I like to read.',
-  Sit:'I will sit down.', Draw:'I love to draw.'
+  Sit:'I can sit down.', Draw:'I love to draw.'
 };
 /* جمل مثال صحيحة لكل فئة (أداة التعريف والجمع وغير المعدود) */
 const QUESTION_SENTENCES = {What:'What is this?',Who:'Who is that?',Where:'Where is my book?',When:'When do we eat?',Why:'Why are you happy?',How:'How are you?','How Many':'How many apples?','How Much':'How much is it?'};
@@ -6304,16 +6338,18 @@ function catSentence(key, en){
   if(key==='colors') return 'The color is '+w+'.';
   if(key==='feelings') return 'I am '+w+'.';
   if(key==='venus') return 'It is '+w+'.';
-  if(key==='jupiter') return 'I like '+w+'.';
-  if(key==='family') return 'This is my '+w+'.';
+  if(key==='jupiter') return w==='jump rope' ? 'I like jumping rope.' : 'I like '+w+'.';
+  if(key==='family') return w==='baby' ? 'This is the baby.' : 'This is my '+w+'.';
   if(key==='body') return ['eyes','ears','hands','teeth','feet','arms'].includes(w) ? 'These are my '+w+'.' : 'This is my '+w+'.';
   if(key==='saturn') return QUESTION_SENTENCES[en] || en+'?';
   if(key==='opposites') return OPPOSITE_SENTENCES[en] || 'It is '+w+'.';
+  if(w==='cherry') return 'These are cherries.';
   if(['grapes','scissors'].includes(w)) return 'These are '+w+'.';
-  if(['bread','rice','cheese','chicken'].includes(w) || (key==='neptune' && w==='fish')) return 'This is '+w+'.';
+  if(['bread','rice','cheese','chicken','salad'].includes(w) || (key==='neptune' && w==='fish')) return 'This is '+w+'.';
   if(['sky','ocean','sun','moon','kitchen','bathroom','living room','bedroom'].includes(w)) return 'This is the '+w+'.';
   return 'This is '+a+'.';
 }
+function exampleSentence(key, en){ return (key==='actions' && ACTION_SENTENCES[en]) || catSentence(key, en); }
 function openCatWord(id){
   playPop();
   resetWordOverlayDefaults();
@@ -6321,11 +6357,10 @@ function openCatWord(id){
   activeCatWord = items.find(i=>i.id===id);
   document.getElementById('wdPic').innerHTML = pic(activeCatWord);
   document.getElementById('wdWord').textContent = activeCatWord.en;
-  const sentence = (activeCat.key==='actions' && ACTION_SENTENCES[activeCatWord.en])
-    ? ACTION_SENTENCES[activeCatWord.en]
-    : catSentence(activeCat.key, activeCatWord.en);
+  const sentence = exampleSentence(activeCat.key, activeCatWord.en);
   document.getElementById('wdSentence').textContent = '"'+sentence+'"';
   setSpeakTarget(activeCatWord.en);
+  setShownWord({cat:activeCat.key, item:studioItem(activeCat.key, activeCatWord), pool:items, reopen:()=>openCatWord(id)});
   openOverlay('wordOverlay');
   setTimeout(()=>speak(activeCatWord.en,1), 150);
   if(activeCat.key==='animals' && ANIMAL_SOUNDS[activeCatWord.en]){
@@ -6416,7 +6451,7 @@ const SENTENCE_LEVELS = {
     {words:['I','walk','.'], distractors:['read']},
     {words:['I','jump','.'], distractors:['sit']},
     {words:['I','drink','.'], distractors:['read']},
-    {words:['I','read','.'], distractors:['drink']},
+    {words:['I','swim','.'], distractors:['drink']},
     {words:['I','sit','.'], distractors:['jump']},
   ],
   2: [
@@ -6529,6 +6564,7 @@ function renderSentenceProto(){
   sbState.pool = shuffle([...data.words, ...data.distractors]).map((w,i)=>({id:'t'+i, text:w, used:false}));
   document.getElementById('sbPrompt').textContent = 'Sentence '+(sbState.idx+1)+' of '+levelData.length+' — tap the words in order!';
   document.getElementById('sbPlayBtn').classList.add('hidden');
+  document.getElementById('sbSayBtn').classList.add('hidden');
   document.getElementById('sbNextBtn').classList.add('hidden');
   renderSlots(); renderPool();
   const hear = document.getElementById('sbHearBtn'); hear.classList.remove('hidden');
@@ -6563,6 +6599,7 @@ function unplaceWord(slotIdx){
   tile.used = false;
   sbState.placed[slotIdx] = null;
   document.getElementById('sbPlayBtn').classList.add('hidden');
+  document.getElementById('sbSayBtn').classList.add('hidden');
   renderSlots(); renderPool();
 }
 function checkSentenceProto(){
@@ -6578,6 +6615,7 @@ function checkSentenceProto(){
       saveState();
     }
     document.getElementById('sbPlayBtn').classList.remove('hidden');
+    document.getElementById('sbSayBtn').classList.remove('hidden');
     document.getElementById('sbNextBtn').classList.remove('hidden');
   } else {
     playOops();
@@ -6594,8 +6632,9 @@ function checkSentenceProto(){
 }
 function playBuiltSentence(){
   const data = SENTENCE_LEVELS[sbState.level][sbState.idx];
-  speak(data.words.join(' ').replace(' .','.').replace(' ?','?'), 0.9);
+  speak(builtSentenceText(data), 0.9);
 }
+function builtSentenceText(data){ return data.words.join(' ').replace(/ ([.?])/g,'$1'); }
 function nextSentenceProto(){
   sbState.idx++;
   if(sbState.idx < SENTENCE_LEVELS[sbState.level].length){ renderSentenceProto(); }
@@ -6697,6 +6736,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 </script>
 <script src="studio/ph-audio.js?v=1"></script>
 <script src="studio/phonics.js?v=4"></script>
-<script src="ui/ui2.js?v=3"></script>
+<script src="studio/wordstudio.js?v=1"></script>
+<script src="ui/ui2.js?v=4"></script>
 </body>
 </html>

@@ -149,7 +149,7 @@
   function buildIsland(cfg){
     const screen=$(cfg.screen), grid=$(cfg.grid), acts=$(cfg.acts);
     const cards=[...grid.querySelectorAll('.word-card')]; if(!cards.length) return;
-    screen.classList.add('u-island');
+    screen.classList.add('u-island'); screen.dataset.studioKey=cfg.key;
     const view = views[cfg.key] || (views[cfg.key]={tab:'words', page:null});
     const done = cards.map((c,i)=>cfg.learned.includes(cfg.items[i].id));
     cards.forEach((c,i)=>c.classList.toggle('learned', done[i]));
@@ -163,8 +163,11 @@
     let ui=screen.querySelector('.u-ui');
     if(!ui){
       ui={tabs:el('div','u-tabs u-ui'), dots:el('div','u-dots'), note:el('p','u-note'), cta:el('button','u-cta')};
+      const goRow=el('div','u-go'), mic=el('button','u-studio','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Studio</span>');
+      mic.type='button'; mic.setAttribute('aria-label','Word Studio: listen and say'); mic.onclick=()=>{ playPop(); openIslandStudio(screen.dataset.studioKey); };
+      goRow.append(ui.cta, mic);
       ui.tabs.setAttribute('role','tablist'); ui.cta.type='button';
-      grid.before(ui.tabs); grid.after(ui.dots); acts.before(ui.note); acts.after(ui.cta);
+      grid.before(ui.tabs); grid.after(ui.dots); acts.before(ui.note); acts.after(goRow);
       ui.tabs._ui=ui;
     } else ui=ui._ui;
     const {tabs,dots,note,cta}=ui;

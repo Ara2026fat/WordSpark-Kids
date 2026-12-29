@@ -242,3 +242,17 @@ body.v2 #screenSentenceHub,body.v2 #screenSentenceProto{background:none;min-heig
 body.v2 #screenSentenceHub.hidden,body.v2 #screenSentenceProto.hidden{display:none}
 body.v2 #screenSentenceProto:has(#sbPlayBtn:not(.hidden)) #sbHearBtn{display:none}
 body.v2 #screenSentenceProto:has(#sbPlayBtn:not(.hidden)) .sb-pool{margin:8px 0 2px;min-height:64px}
+
+/* ---------- word studio entry points ---------- */
+.u-go{display:flex;gap:10px;align-items:stretch}
+.u-go .u-cta{flex:1;min-width:0;line-height:1.15}
+.u-studio{flex:none;width:92px;border:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 14px 'Baloo 2',sans-serif;color:#08302A;cursor:pointer;background:linear-gradient(180deg,#8AF5E2,var(--mint));box-shadow:0 6px 0 var(--mint-d),0 14px 26px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.7)}
+.u-studio:active{transform:translateY(4px);box-shadow:0 2px 0 var(--mint-d)}
+.u-studio svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.sb-say-row{display:flex;gap:10px}
+.sb-say-row>.btn3d{flex:1;min-width:0}
+body.v2 #screenSentenceProto .sb-say-row>.btn3d{width:100%;min-height:58px;font-size:18px;font-weight:800;border-radius:24px;margin-top:8px!important}
+body.v2 #screenSentenceProto .sb-say-row>.btn3d.hidden{display:none}
+body.v2 #screenSentenceProto .sb-say-row>.btn3d{white-space:nowrap;padding-left:8px;padding-right:8px}
+body.v2 #screenSentenceProto .sb-say-row>#sbPlayBtn{flex:1.5}
+@media (max-height:700px){body.v2 #screenSentenceProto .sb-say-row>.btn3d{min-height:50px;font-size:15px}}
