@@ -49,8 +49,10 @@ function play(ch){ch=ch.toLowerCase();const a=recorded[ch];if(a){a.volume=vol();
  else if(ch==='i')vowel(.5,[420,2100]);else if(ch==='m')hum(.9,320);else if(ch==='n')hum(.9,650);else if(ch==='d')noise(.07,'bandpass',1500,.7);else speak(ch,'en-US')}
 const hiss=()=>play(L.c);
 function speak(t,lang='ar-SA'){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=lang==='ar-SA'?.95:.8;u.volume=vol();speechSynthesis.speak(u)}
-function hush(){window.speechSynthesis&&speechSynthesis.cancel()}
-function instruct(ar,withS){hush();speak(ar);if(withS)later(()=>hiss(),1500)}
+function hush(){window.ArVoice&&ArVoice.stop();window.speechSynthesis&&speechSynthesis.cancel()}
+/* a recorded line is followed when it ends; device TTS keeps the fixed delay */
+function instruct(ar,withS){hush();const tts=()=>{speak(ar);if(withS)later(()=>hiss(),1500)};
+ if(!(window.ArVoice&&ArVoice.play(ar,vol(),withS?()=>later(()=>hiss(),250):null,tts)))tts()}
 
 /* ---------- ghost hand: shows the gesture, never takes it ---------- */
 function stopHand(){hand.getAnimations().forEach(a=>a.cancel());ring.getAnimations().forEach(a=>a.cancel())}

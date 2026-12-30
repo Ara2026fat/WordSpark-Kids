@@ -176,7 +176,7 @@ function utter(t,lang,end){
  if(end){u.onend=u.onerror=end}
  speechSynthesis.speak(u);
 }
-function hush(){window.speechSynthesis&&speechSynthesis.cancel();if(player){player.pause();player=null}}
+function hush(){window.ArVoice&&ArVoice.stop();window.speechSynthesis&&speechSynthesis.cancel();if(player){player.pause();player=null}}
 /* the teacher's voice for the current word or sentence */
 function model(end){
  const it=cur(), a=recorded[slug(it.en)];
@@ -185,7 +185,8 @@ function model(end){
  else utter(it.en,'en-US',stop);
  if(end)later(stop,Math.max(1600,it.en.length*130));
 }
-function instruct(ar,withWord){hush();utter(ar,'ar-SA');if(withWord)later(()=>model(),1600)}
+function instruct(ar,withWord){hush();const tts=()=>{utter(ar,'ar-SA');if(withWord)later(()=>model(),1600)};
+ if(!(window.ArVoice&&ArVoice.play(ar,vol(),withWord?()=>later(()=>model(),250):null,tts)))tts()}
 function text(t,withWord){$('#wsSay').textContent=t;lines=[t,withWord]}
 
 /* ---------- ghost hand: shows the gesture, never takes it ---------- */
@@ -290,7 +291,7 @@ function record(){
    };
    rec.start();
   }catch(e){ /* no microphone: carry on without a recording */
-   if(g!==gen)return;text('المايك مغلق، قلها بصوتك ونكمل');hush();utter(lines[0],'ar-SA');
+   if(g!==gen)return;text('المايك مغلق، قلها بصوتك ونكمل');instruct(lines[0]);
    $('#wsRing').style.opacity=.35;later(()=>go('compare'),2600);return;
   }
   $('#wsRing').classList.add('on');const t0=Date.now();
