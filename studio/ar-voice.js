@@ -1,7 +1,7 @@
 /* Recorded Arabic instructions (audio/ar/<id>.mp3). Keyed by the on-screen caption;
    returns false for a caption with no recording so the caller falls back to device TTS. */
 (function(){
-const RATE = 1.2; // chosen by the owner while reviewing the recordings
+const RATE = 1; // the app plays the recordings as generated; the review tool's speed is for listening only
 const LINES = {
   door:'المس الباب', ear:'المس الأذن واسمع', find_start:'أي صورة تبدأ بهذا الصوت؟', find_end:'أي صورة تنتهي بهذا الصوت؟',
   say_sound:'المس المايك وقل', mic_off:'المايك مغلق، نكمل', compare_sound:'اسمع الصوت، ثم صوتك', trace:'ضع إصبعك على الدائرة الخضراء',
