@@ -1999,7 +1999,7 @@ const LETTER_LESSON_DATA = {
   A:{letter:'A',lower:'a',phonicsText:'Ahh',vocab:[
     {en:'Apple',emoji:'🍎',sentence:'I eat a red apple.'},
     {en:'Ant',emoji:'🐜',sentence:'The ant is very small.'},
-    {en:'Airplane',emoji:'✈️',sentence:'The airplane flies high in the sky.'},
+    {en:'Astronaut',img:'astronaut',emoji:'🧑‍🚀',sentence:'The astronaut goes to space.'},
     {en:'Alligator',emoji:'🐊',sentence:'The alligator swims in the water.'}]},
   B:{letter:'B',lower:'b',phonicsText:'Buh',vocab:[
     {en:'Ball',emoji:'⚽',sentence:'I play with a big ball.'},
@@ -2070,7 +2070,7 @@ const LETTER_LESSON_DATA = {
     {en:'Orange',emoji:'🍊',sentence:'The orange is juicy.'},
     {en:'Octopus',emoji:'🐙',sentence:'The octopus has eight arms.'},
     {en:'Otter',emoji:'🦦',sentence:'The otter swims in the river.'},
-    {en:'Onion',emoji:'🧅',sentence:'The onion makes me cry.'}]},
+    {en:'Ox',emoji:'🐂',sentence:'The ox is very strong.'}]},
   P:{letter:'P',lower:'p',phonicsText:'Puh',vocab:[
     {en:'Pen',emoji:'🖊️',sentence:'I write with a pen.'},
     {en:'Parrot',emoji:'🦜',sentence:'The parrot can talk.'},
@@ -2098,8 +2098,8 @@ const LETTER_LESSON_DATA = {
     {en:'Train',emoji:'🚂',sentence:'The train goes fast.'}]},
   U:{letter:'U',lower:'u',phonicsText:'Uh',vocab:[
     {en:'Umbrella',emoji:'☂️',sentence:'I use my umbrella in the rain.'},
-    {en:'Unicorn',emoji:'🦄',sentence:'The unicorn is magical.'},
-    {en:'UFO',emoji:'🛸',sentence:'The UFO flies in the sky.'},
+    {en:'Under',emoji:'⬇️',sentence:'The ball is under the table.'},
+    {en:'Uncle',emoji:'👨',sentence:'My uncle is kind.'},
     {en:'Up Arrow',emoji:'⬆️',sentence:'The arrow points up.'}]},
   V:{letter:'V',lower:'v',phonicsText:'Vvv',vocab:[
     {en:'Volcano',emoji:'🌋',sentence:'The volcano is very hot.'},
@@ -2112,7 +2112,7 @@ const LETTER_LESSON_DATA = {
     {en:'Window',emoji:'🪟',sentence:'I look out the window.'},
     {en:'Worm',emoji:'🪱',sentence:'The worm digs in the dirt.'}]},
   X:{letter:'X',lower:'x',phonicsText:'Ks',vocab:[
-    {en:'X-ray',emoji:'🩻',sentence:'The doctor takes an x-ray.'},
+    {en:'Six',emoji:'6️⃣',sentence:'I have six pencils.'},
     {en:'Box',emoji:'📦',sentence:'The toy is in the box.'},
     {en:'Fox',emoji:'🦊',sentence:'The fox runs fast.'},
     {en:'Taxi',emoji:'🚕',sentence:'We ride in a taxi.'}]},
@@ -2131,23 +2131,23 @@ const LETTER_LESSON_DATA = {
 /* Simplified stroke-formation paths for every letter, upper + lower — same
    viewBox and animation technique as the approved A template. */
 const FORMATION_PATHS = {
-  A:{upper:'M20,120 L50,20 L80,120 M32,80 L68,80', lower:'M63,60 Q35,55 30,88 Q28,115 55,118 Q68,119 68,100 M68,58 L68,118'},
+  A:{upper:'M50,20 L20,120 M50,20 L80,120 M32,80 L68,80', lower:'M63,60 Q35,55 30,88 Q28,115 55,118 Q68,119 68,100 M68,58 L68,118'},
   B:{upper:'M25,20 L25,120 M25,20 Q65,20 65,45 Q65,70 25,70 M25,70 Q70,70 70,95 Q70,120 25,120', lower:'M30,20 L30,120 M30,90 Q30,60 55,60 Q75,60 75,90 Q75,120 55,120 Q30,120 30,90'},
   C:{upper:'M75,35 Q50,15 30,45 Q15,70 30,95 Q50,125 75,105', lower:'M70,68 Q50,52 35,68 Q22,88 35,108 Q50,124 70,108'},
-  D:{upper:'M25,20 L25,120 M25,20 Q75,20 75,70 Q75,120 25,120', lower:'M75,20 L75,120 M75,90 Q75,60 50,60 Q28,60 28,90 Q28,120 50,120 Q75,120 75,90'},
+  D:{upper:'M25,20 L25,120 M25,20 Q75,20 75,70 Q75,120 25,120', lower:'M75,90 Q75,60 50,60 Q28,60 28,90 Q28,120 50,120 Q75,120 75,90 M75,20 L75,120'},
   E:{upper:'M25,20 L25,120 M25,20 L70,20 M25,70 L60,70 M25,120 L70,120', lower:'M25,90 L75,90 Q75,60 50,60 Q25,60 25,90 Q25,120 50,120 Q65,120 72,108'},
   F:{upper:'M25,20 L25,120 M25,20 L70,20 M25,70 L60,70', lower:'M60,20 Q40,20 40,45 L40,120 M25,60 L58,60'},
-  G:{upper:'M75,35 Q50,15 30,45 Q15,70 30,95 Q50,125 75,105 L75,75 L55,75', lower:'M75,60 L75,112 Q75,145 50,145 Q32,145 28,128 M75,90 Q75,60 50,60 Q28,60 28,90 Q28,120 50,120 Q75,120 75,90'},
+  G:{upper:'M75,35 Q50,15 30,45 Q15,70 30,95 Q50,125 75,105 L75,75 L55,75', lower:'M75,90 Q75,60 50,60 Q28,60 28,90 Q28,120 50,120 Q75,120 75,90 M75,60 L75,112 Q75,145 50,145 Q32,145 28,128'},
   H:{upper:'M25,20 L25,120 M75,20 L75,120 M25,70 L75,70', lower:'M28,20 L28,120 M28,85 Q28,60 52,60 Q72,60 72,85 L72,120'},
   I:{upper:'M50,20 L50,120 M35,20 L65,20 M35,120 L65,120', lower:'M50,60 L50,120 M50,30 L50,32'},
   J:{upper:'M65,20 L65,95 Q65,120 40,120 Q25,120 25,100', lower:'M58,60 L58,130 Q58,145 40,145 M58,30 L58,32'},
   K:{upper:'M25,20 L25,120 M70,20 L25,70 L70,120', lower:'M28,20 L28,120 M68,60 L30,92 L68,120'},
   L:{upper:'M30,20 L30,120 L70,120', lower:'M45,20 L45,110 Q45,120 55,120'},
-  M:{upper:'M20,120 L20,20 L50,70 L80,20 L80,120', lower:'M25,120 L25,60 M25,80 Q25,60 42,60 Q55,60 55,80 L55,120 M55,80 Q55,60 72,60 Q85,60 85,80 L85,120'},
-  N:{upper:'M25,120 L25,20 L75,120 L75,20', lower:'M28,120 L28,60 M28,85 Q28,60 52,60 Q72,60 72,85 L72,120'},
-  O:{upper:'M50,20 Q80,20 80,70 Q80,120 50,120 Q20,120 20,70 Q20,20 50,20', lower:'M50,60 Q75,60 75,90 Q75,120 50,120 Q25,120 25,90 Q25,60 50,60'},
+  M:{upper:'M20,20 L20,120 M20,20 L50,70 L80,20 L80,120', lower:'M25,60 L25,120 M25,80 Q25,60 42,60 Q55,60 55,80 L55,120 M55,80 Q55,60 72,60 Q85,60 85,80 L85,120'},
+  N:{upper:'M25,20 L25,120 M25,20 L75,120 L75,20', lower:'M28,60 L28,120 M28,85 Q28,60 52,60 Q72,60 72,85 L72,120'},
+  O:{upper:'M50,20 Q20,20 20,70 Q20,120 50,120 Q80,120 80,70 Q80,20 50,20', lower:'M50,60 Q25,60 25,90 Q25,120 50,120 Q75,120 75,90 Q75,60 50,60'},
   P:{upper:'M25,20 L25,120 M25,20 Q70,20 70,47 Q70,74 25,74', lower:'M28,60 L28,145 M28,90 Q28,60 53,60 Q75,60 75,90 Q75,120 53,120 Q28,120 28,90'},
-  Q:{upper:'M50,20 Q80,20 80,70 Q80,120 50,120 Q20,120 20,70 Q20,20 50,20 M60,95 L85,125', lower:'M72,60 L72,145 M72,90 Q72,60 47,60 Q25,60 25,90 Q25,120 47,120 Q72,120 72,90'},
+  Q:{upper:'M50,20 Q20,20 20,70 Q20,120 50,120 Q80,120 80,70 Q80,20 50,20 M60,95 L85,125', lower:'M72,90 Q72,60 47,60 Q25,60 25,90 Q25,120 47,120 Q72,120 72,90 M72,60 L72,145'},
   R:{upper:'M25,20 L25,120 M25,20 Q70,20 70,47 Q70,74 25,74 M45,74 L75,120', lower:'M30,60 L30,120 M30,80 Q30,60 55,63'},
   S:{upper:'M72,35 Q50,15 32,32 Q18,48 40,62 Q75,78 60,100 Q45,128 22,105', lower:'M68,68 Q50,55 35,65 Q22,75 42,85 Q68,92 60,108 Q50,124 28,110'},
   T:{upper:'M20,20 L80,20 M50,20 L50,120', lower:'M48,30 L48,105 Q48,120 65,118 M28,60 L65,60'},
@@ -2400,7 +2400,8 @@ function spkHear(rate){
 function spkHearSound(){
   const it = spkItem();
   const d = (typeof LETTER_LESSON_DATA!=='undefined') ? LETTER_LESSON_DATA[it.letter] : null;
-  speak(d && d.phonicsText ? d.phonicsText : it.letter, 0.7);
+  if(d && window.PhStudio && window.PH_AUDIO && PH_AUDIO[it.letter.toLowerCase()]) PhStudio.play(it.letter);
+  else speak(it.letter, 0.7);
 }
 async function spkToggleRec(){
   const lab = document.getElementById('spkRecLabel');
@@ -5705,7 +5706,7 @@ function renderPhonicsStep(){
        <div class="phonics-letters">${d.letter}${d.lower}</div>
        <div class="phonics-hint">Tap to hear the sound</div>
      </button>
-     <div class="phonics-example hidden" id="phonicsExample">"${d.phonicsText}" — like in ${d.vocab[0].emoji} ${d.vocab[0].en}!</div>`;
+     <div class="phonics-example hidden" id="phonicsExample">Like in ${d.vocab[0].emoji} ${d.vocab[0].en}!</div>`;
   showLessonContinue('Continue', false);
 }
 function hearPhonics(){
@@ -5828,7 +5829,7 @@ function startLessonMatch(){
 }
 function renderVocabStep(){
   document.getElementById('lessonStepContent').innerHTML =
-    `<div class="lesson-caption">Words that start with ${lessonState.letter}!</div>
+    `<div class="lesson-caption">${lessonState.letter==='X'?'Words with X!':'Words that start with '+lessonState.letter+'!'}</div>
      <div class="grid words" id="lessonVocabGrid"></div>`;
   renderVocabGrid();
   const d = LETTER_LESSON_DATA[lessonState.letter];
